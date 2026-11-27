@@ -276,10 +276,10 @@ var ViewPort = Class.create({
         // Init empty string now.
         this.empty_msg = new Element('SPAN', { className: 'vpEmpty' });
 
-        Event.observe(window, 'resize', this.onResize.bind(this));
-        document.observe('DragDrop2:start', this._onDragStart.bindAsEventListener(this));
-        document.observe('DragDrop2:end', this._onDragEnd.bindAsEventListener(this));
-        document.observe('dblclick', this._onDragDblClick.bindAsEventListener(this));
+        window.addEventListener('resize', this.onResize.bind(this));
+        document.addEventListener('DragDrop2:start', this._onDragStart.bind(this));
+        document.addEventListener('DragDrop2:end', this._onDragEnd.bind(this));
+        document.addEventListener('dblclick', this._onDragDblClick.bind(this));
     },
 
     // view = (string) ID of view.
@@ -1256,8 +1256,8 @@ var ViewPort = Class.create({
     _onDragDblClick: function(e)
     {
         if (!Object.isElement(this.split_pane.currbar) ||
-            (e.element() != this.split_pane.currbar &&
-             !e.element().descendantOf(this.split_pane.currbar))) {
+            (e.target != this.split_pane.currbar &&
+             !e.target.descendantOf(this.split_pane.currbar))) {
             return;
         }
 
@@ -1390,7 +1390,7 @@ ViewPort_Scroller = Class.create({
         }
 
         var c = this.vp.opts.content,
-            mw = this.mousewheelHandler.bindAsEventListener(this);
+            mw = this.mousewheelHandler.bind(this);
 
         // Create the outer div.
         this.scrollDiv = new Element('DIV', { className: 'vpScroll' }).setStyle({ cssFloat: 'right', overflow: 'hidden' }).hide();
@@ -1421,9 +1421,10 @@ ViewPort_Scroller = Class.create({
 
         // Mouse wheel handler.
         if ('onwheel' in document || (document.documentMode >= 9)) {
-            c.observe('wheel', mw);
+            c.addEventListener('wheel', mw);
         } else {
-            c.observe('mousewheel', mw).observe('DomMouseScroll', mw);
+            c.addEventListener('mousewheel', mw);
+            c.addEventListener('DomMouseScroll', mw);
         }
     },
 

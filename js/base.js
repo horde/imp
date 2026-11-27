@@ -667,7 +667,7 @@ var ImpBase = {
         this.preview = new IMP_Preview_Cache(this.viewport);
 
         /* Custom ViewPort events. */
-        container.observe('ViewPort:add', function(e) {
+        container.addEventListener('ViewPort:add', function(e) {
             var a = e.memo.down('.msgFromLink');
 
             ImpCore.addContextMenu({
@@ -687,18 +687,18 @@ var ImpBase = {
             }
 
             new Drag(e.memo, this.msgDragConfig);
-        }.bindAsEventListener(this));
+        }.bind(this));
 
-        container.observe('ViewPort:clear', function(e) {
+        container.addEventListener('ViewPort:clear', function(e) {
             var row = $(e.memo),
                 a = row.down('.msgFromLink');
             if (a) {
                 a.fire('ImpBase:removeElt');
             }
             row.fire('ImpBase:removeElt');
-        }.bindAsEventListener(this));
+        }.bind(this));
 
-        container.observe('ViewPort:contentComplete', function() {
+        container.addEventListener('ViewPort:contentComplete', function() {
             var ssc, tmp;
 
             this.setMessageListTitle();
@@ -782,9 +782,9 @@ var ImpBase = {
             }
 
             this.setSortColumns(ssc);
-        }.bindAsEventListener(this));
+        }.bind(this));
 
-        container.observe('ViewPort:deselect', function(e) {
+        container.addEventListener('ViewPort:deselect', function(e) {
             var sel = this.viewport.getSelected(),
                 count = sel.size();
             if (!count) {
@@ -804,21 +804,21 @@ var ImpBase = {
 
             this.resetSelectAll();
             this.setMsgHash();
-        }.bindAsEventListener(this));
+        }.bind(this));
 
-        container.observe('ViewPort:fetch', function() {
+        container.addEventListener('ViewPort:fetch', function() {
             if (!this.isSearch()) {
                 this.showSearchbar(false);
             }
         }.bind(this));
 
-        container.observe('ViewPort:remove', function(e) {
+        container.addEventListener('ViewPort:remove', function(e) {
             e.memo.get('dataob').each(function(d) {
                 this.preview.remove(d.VP_view, d.VP_id);
             }, this);
-        }.bindAsEventListener(this));
+        }.bind(this));
 
-        container.observe('ViewPort:resize', function() {
+        container.addEventListener('ViewPort:resize', function() {
             switch (this.viewport.pane_mode) {
             case 'vert':
                 $('msglistHeaderHoriz').hide();
@@ -833,7 +833,7 @@ var ImpBase = {
             }
         }.bind(this));
 
-        container.observe('ViewPort:select', function(e) {
+        container.addEventListener('ViewPort:select', function(e) {
             var d = e.memo.vs.get('rownum');
             if (d.size() == 1) {
                 this.viewport.setMetaData({
@@ -861,15 +861,15 @@ var ImpBase = {
                     this.initPreviewPane();
                 }
             }
-        }.bindAsEventListener(this));
+        }.bind(this));
 
-        container.observe('ViewPort:sliderEnd', function() {
+        container.addEventListener('ViewPort:sliderEnd', function() {
             $('slider_count').hide();
         });
 
-        container.observe('ViewPort:sliderSlide', this.updateSliderCount.bind(this));
+        container.addEventListener('ViewPort:sliderSlide', this.updateSliderCount.bind(this));
 
-        container.observe('ViewPort:sliderStart', function() {
+        container.addEventListener('ViewPort:sliderStart', function() {
             var sc = $('slider_count'),
                 sb = $('msgSplitPane').down('.vpScroll'),
                 s = sb.positionedOffset();
@@ -882,7 +882,7 @@ var ImpBase = {
             }).show();
         }.bind(this));
 
-        container.observe('ViewPort:splitBarChange', function(e) {
+        container.addEventListener('ViewPort:splitBarChange', function(e) {
             switch (e.memo) {
             case 'horiz':
                 ImpCore.setPref('splitbar_horiz', this.viewport.getPageSize());
@@ -892,9 +892,9 @@ var ImpBase = {
                 ImpCore.setPref('splitbar_vert', this.viewport.getVertWidth());
                 break;
             }
-        }.bindAsEventListener(this));
+        }.bind(this));
 
-        container.observe('ViewPort:wait', function() {
+        container.addEventListener('ViewPort:wait', function() {
             if ($('impbase_folder').visible()) {
                 HordeCore.notify(ImpCore.text.listmsg_wait, 'horde.warning');
             }
@@ -4008,7 +4008,7 @@ var ImpBase = {
 
             /* Don't submit FORM. Really only needed for Opera (Bug #9730)
              * but shouldn't hurt otherwise. */
-            $('horde-search-input').up('FORM').observe('submit', Event.stop);
+            $('horde-search-input').up('FORM').addEventListener('submit', Event.stop);
         }
 
         /* Initialize the starting page. The initial call to viewPort will
@@ -4687,7 +4687,7 @@ var IMP_Preview_Cache = Class.create({
 });
 
 /* Initialize onload handler. */
-document.observe('dom:loaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
     if (Prototype.Browser.IE && !document.addEventListener) {
         // For IE 8
         ImpBase.onDomLoad.bind(ImpBase).delay(0.1);
@@ -4697,59 +4697,59 @@ document.observe('dom:loaded', function() {
 });
 
 /* Basic event handlers. */
-document.observe('keydown', ImpBase.keydownHandler.bindAsEventListener(ImpBase));
-document.observe('keyup', ImpBase.keyupHandler.bindAsEventListener(ImpBase));
-Event.observe(window, 'resize', ImpBase.onResize.bind(ImpBase));
+document.addEventListener('keydown', ImpBase.keydownHandler.bind(ImpBase));
+document.addEventListener('keyup', ImpBase.keyupHandler.bind(ImpBase));
+window.addEventListener('resize', ImpBase.onResize.bind(ImpBase));
 
 /* Drag/drop listeners. */
-document.observe('DragDrop2:start', ImpBase.onDragStart.bindAsEventListener(ImpBase));
-document.observe('DragDrop2:drop', ImpBase.mboxDropHandler.bindAsEventListener(ImpBase));
-document.observe('DragDrop2:end', ImpBase.onDragEnd.bindAsEventListener(ImpBase));
-document.observe('DragDrop2:mousedown', ImpBase.onDragMouseDown.bindAsEventListener(ImpBase));
-document.observe('DragDrop2:mouseup', ImpBase.onDragMouseUp.bindAsEventListener(ImpBase));
+document.addEventListener('DragDrop2:start', ImpBase.onDragStart.bind(ImpBase));
+document.addEventListener('DragDrop2:drop', ImpBase.mboxDropHandler.bind(ImpBase));
+document.addEventListener('DragDrop2:end', ImpBase.onDragEnd.bind(ImpBase));
+document.addEventListener('DragDrop2:mousedown', ImpBase.onDragMouseDown.bind(ImpBase));
+document.addEventListener('DragDrop2:mouseup', ImpBase.onDragMouseUp.bind(ImpBase));
 
 /* HordeDialog listener. */
-document.observe('HordeDialog:onClick', ImpBase.dialogClickHandler.bindAsEventListener(ImpBase));
-document.observe('HordeDialog:close', ImpBase.dialogCloseHandler.bind(ImpBase));
+document.addEventListener('HordeDialog:onClick', ImpBase.dialogClickHandler.bind(ImpBase));
+document.addEventListener('HordeDialog:close', ImpBase.dialogCloseHandler.bind(ImpBase));
 
 /* AJAX related events. */
-document.observe('HordeCore:ajaxException', ImpBase.onAjaxException.bind(ImpBase));
-document.observe('HordeCore:ajaxFailure', ImpBase.onAjaxFailure.bind(ImpBase));
-document.observe('HordeCore:runTasks', function(e) {
+document.addEventListener('HordeCore:ajaxException', ImpBase.onAjaxException.bind(ImpBase));
+document.addEventListener('HordeCore:ajaxFailure', ImpBase.onAjaxFailure.bind(ImpBase));
+document.addEventListener('HordeCore:runTasks', function(e) {
     ImpBase.tasksHandler(e.memo);
 });
 
 /* Click handlers. */
-document.observe('HordeCore:click', ImpBase.clickHandler.bindAsEventListener(ImpBase));
-document.observe('HordeCore:dblclick', ImpBase.dblclickHandler.bindAsEventListener(ImpBase));
+document.addEventListener('HordeCore:click', ImpBase.clickHandler.bind(ImpBase));
+document.addEventListener('HordeCore:dblclick', ImpBase.dblclickHandler.bind(ImpBase));
 
 /* AJAX loading handlers. */
-document.observe('HordeCore:loadingStart', ImpBase.loadingStartHandler.bindAsEventListener(ImpBase));
-document.observe('HordeCore:loadingEnd', ImpBase.loadingEndHandler.bindAsEventListener(ImpBase));
+document.addEventListener('HordeCore:loadingStart', ImpBase.loadingStartHandler.bind(ImpBase));
+document.addEventListener('HordeCore:loadingEnd', ImpBase.loadingEndHandler.bind(ImpBase));
 
 /* ContextSensitive handlers. */
-document.observe('ContextSensitive:click', ImpBase.contextOnClick.bindAsEventListener(ImpBase));
-document.observe('ContextSensitive:show', ImpBase.contextOnShow.bindAsEventListener(ImpBase));
-document.observe('ContextSensitive:trigger', ImpBase.contextOnTrigger.bindAsEventListener(ImpBase));
+document.addEventListener('ContextSensitive:click', ImpBase.contextOnClick.bind(ImpBase));
+document.addEventListener('ContextSensitive:show', ImpBase.contextOnShow.bind(ImpBase));
+document.addEventListener('ContextSensitive:trigger', ImpBase.contextOnTrigger.bind(ImpBase));
 
 /* Search handlers. */
-document.observe('FormGhost:reset', ImpBase.searchReset.bindAsEventListener(ImpBase));
-document.observe('FormGhost:submit', ImpBase.searchSubmit.bindAsEventListener(ImpBase));
+document.addEventListener('FormGhost:reset', ImpBase.searchReset.bind(ImpBase));
+document.addEventListener('FormGhost:submit', ImpBase.searchSubmit.bind(ImpBase));
 
 /* ImpBase handlers. */
-document.observe('ImpBase:removeElt', ImpBase.removeEltHandler.bindAsEventListener(ImpBase));
+document.addEventListener('ImpBase:removeElt', ImpBase.removeEltHandler.bind(ImpBase));
 
 /* ImpCore handlers. */
-document.observe('ImpCore:updateAddressHeader', ImpBase.updateAddressHeader.bindAsEventListener(ImpBase));
+document.addEventListener('ImpCore:updateAddressHeader', ImpBase.updateAddressHeader.bind(ImpBase));
 
 /* Folder list element handlers. */
-document.observe('IMP_Flist_Mbox:create', ImpBase.createMboxHandler.bind(ImpBase));
-document.observe('IMP_Flist_Mbox:delete', function(e) {
+document.addEventListener('IMP_Flist_Mbox:create', ImpBase.createMboxHandler.bind(ImpBase));
+document.addEventListener('IMP_Flist_Mbox:delete', function(e) {
     e.memo.element().fire('ImpBase:removeElt');
 });
 
 /* HTML IFRAME handlers. */
-document.observe('IMP_JS:htmliframe_keydown', function(e) {
+document.addEventListener('IMP_JS:htmliframe_keydown', function(e) {
     ImpBase.keydownHandler(e.memo);
 });
 

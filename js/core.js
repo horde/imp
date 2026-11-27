@@ -621,18 +621,18 @@ var ImpCore = {
 };
 
 /* Initialize onload handler. */
-document.observe('dom:loaded', ImpCore.onDomLoad.bind(ImpCore));
+document.addEventListener('DOMContentLoaded', ImpCore.onDomLoad.bind(ImpCore));
 
 /* Browser native events. */
-document.observe('HordeCore:click', ImpCore.clickHandler.bindAsEventListener(ImpCore));
+document.addEventListener('HordeCore:click', ImpCore.clickHandler.bind(ImpCore));
 
 /* ContextSensitive events. */
-document.observe('ContextSensitive:click', ImpCore.contextOnClick.bindAsEventListener(ImpCore));
-document.observe('ContextSensitive:show', ImpCore.contextOnShow.bindAsEventListener(ImpCore));
-document.observe('ContextSensitive:trigger', ImpCore.contextOnTrigger.bindAsEventListener(ImpCore));
+document.addEventListener('ContextSensitive:click', ImpCore.contextOnClick.bind(ImpCore));
+document.addEventListener('ContextSensitive:show', ImpCore.contextOnShow.bind(ImpCore));
+document.addEventListener('ContextSensitive:trigger', ImpCore.contextOnTrigger.bind(ImpCore));
 
 /* HTML IFRAME events. */
-document.observe('IMP_JS:htmliframe_click', function() {
+document.addEventListener('IMP_JS:htmliframe_click', function() {
     if (this.DMenu) {
         this.DMenu.close();
     }
@@ -640,19 +640,19 @@ document.observe('IMP_JS:htmliframe_click', function() {
 
 /* Dialog events. Since reloadMessage() can be extended, don't immediately
  * bind function call now. */
-document.observe('ImpPassphraseDialog:success', function() {
+document.addEventListener('ImpPassphraseDialog:success', function() {
     ImpCore.reloadMessage({});
 });
 
 /* Disable text selection for everything but compose/message body and FORM
  * inputs. */
-document.observe(Prototype.Browser.IE ? 'selectstart' : 'mousedown', function(e) {
-    if (!e.findElement('.allowTextSelection') &&
-        e.element() &&
-        !e.element().match('SELECT') &&
-        !e.element().match('TEXTAREA') &&
-        !e.element().match('INPUT')) {
-        e.stop();
+document.addEventListener(Prototype.Browser.IE ? 'selectstart' : 'mousedown', function(e) {
+    if (!e.target.closest('.allowTextSelection') &&
+        e.target &&
+        !e.target.matches('SELECT') &&
+        !e.target.matches('TEXTAREA') &&
+        !e.target.matches('INPUT')) {
+        e.preventDefault(); e.stopPropagation();
 
         if (document.activeElement) {
             var ae = $(document.activeElement);

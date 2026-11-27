@@ -43,5 +43,5 @@ var ImpSearchesPrefs = {
 
 };
 
-document.observe('dom:loaded', ImpSearchesPrefs.onDomLoad.bindAsEventListener(ImpSearchesPrefs));
-document.observe('HordeCore:click', ImpSearchesPrefs.clickHandler.bindAsEventListener(ImpSearchesPrefs));
+document.addEventListener('DOMContentLoaded', ImpSearchesPrefs.onDomLoad.bind(ImpSearchesPrefs));
+document.addEventListener('HordeCore:click', ImpSearchesPrefs.clickHandler.bind(ImpSearchesPrefs));

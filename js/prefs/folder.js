@@ -58,6 +58,11 @@ var ImpFolderPrefs = {
 
 };
 
-document.observe('dom:loaded', ImpFolderPrefs.onDomLoad.bind(ImpFolderPrefs));
-document.observe('HordeIdentitySelect:change', ImpFolderPrefs.changeIdentity.bindAsEventListener(ImpFolderPrefs));
-document.on('change', '.folderPrefSelect', ImpFolderPrefs.newMboxName.bind(ImpFolderPrefs));
+document.addEventListener('DOMContentLoaded', ImpFolderPrefs.onDomLoad.bind(ImpFolderPrefs));
+document.addEventListener('HordeIdentitySelect:change', ImpFolderPrefs.changeIdentity.bind(ImpFolderPrefs));
+document.addEventListener('change', function(e) {
+    var f = e.target.closest('.folderPrefSelect');
+    if (f) {
+        ImpFolderPrefs.newMboxName(e, $(f));
+    }
+});
