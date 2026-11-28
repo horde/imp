@@ -59,6 +59,7 @@ try {
             break;
 
         case 'view_source':
+            IMP_Contents_View::validateRequestToken($vars);
             $view_ob = new IMP_Contents_View(new IMP_Indices_Mailbox($vars));
             $res = $view_ob->viewSource();
             break;
