@@ -121,4 +121,9 @@ class Imp_Unit_FlagsMsgflagsInjector
     {
         return $this->flags;
     }
+
+    public function get(string $name): IMP_Flags
+    {
+        return $this->flags;
+    }
 }
