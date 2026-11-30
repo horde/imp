@@ -80,7 +80,7 @@ class IMP_Mime_Viewer_Html extends Horde_Mime_Viewer_Html
         $page_output->addScriptPackage('IMP_Script_Package_Imp');
 
         $data['metadata'] = [['html', $uid, $data['data']]];
-        $data['data'] = '<div>' . _("Loading...") . '</div><iframe sandbox="allow-same-origin" class="htmlMsgData" id="' . $uid . '" src="javascript:false" frameborder="0" style="display:none;height:auto;"></iframe>';
+        $data['data'] = '<div>' . _("Loading...") . '</div><iframe sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" class="htmlMsgData" id="' . $uid . '" src="javascript:false" frameborder="0" style="display:none;height:auto;"></iframe>';
         $data['type'] = 'text/html; charset=UTF-8';
 
         return [
@@ -347,6 +347,12 @@ class IMP_Mime_Viewer_Html extends Horde_Mime_Viewer_Html
                     } elseif (empty($url)) {
                         /* Empty URL - remove href/target so the link is not
                          * clickable. */
+                        $node->removeAttribute('href');
+                        $node->removeAttribute('target');
+                    } elseif (preg_match('/^[\s\x00-\x1f]*([a-z][a-z0-9+.\-]*):/i', str_replace(["\t", "\r", "\n"], '', $node->getAttribute('href')), $scheme)
+                              && !in_array(strtolower($scheme[1]), ['ftp', 'http', 'https'])) {
+                        /* Links open in an unsandboxed popup, so only allow
+                         * known-safe schemes. */
                         $node->removeAttribute('href');
                         $node->removeAttribute('target');
                     } else {
