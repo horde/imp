@@ -23,7 +23,7 @@
  * @package   IMP
  */
 
-use Horde\Imp\ImpConfig;
+use Horde\Core\Config\ConfigLoader;
 
 class IMP_Contents
 {
@@ -587,8 +587,6 @@ class IMP_Contents
 
         $this->_buildMessage();
 
-        $config = $injector->get(ImpConfig::class);
-
         $mime_part = empty($options['mime_part'])
             ? $this->getMimePart($mime_id)
             : $options['mime_part'];
@@ -606,7 +604,8 @@ class IMP_Contents
             }
             fclose($fp);
 
-            $magic_db = $config->get('mime.magic_db');
+            // mime.magic_db is a Horde-wide setting, not part of the IMP config.
+            $magic_db = $injector->get(ConfigLoader::class)->load('horde')->get('mime.magic_db');
             $options['type'] = Horde_Mime_Magic::analyzeFile($tempfile, empty($magic_db) ? null : $magic_db);
         }
 
