@@ -46,8 +46,8 @@ class IMP_Ajax_Application_Handler_Common extends Horde_Core_Ajax_Application_Ha
          * query generation counter which is only bumped by mutations.
          * Invalidate the underlying query and rebuild its mailbox list so
          * changed() can see fresh state and the viewport gets repopulated. */
-        if (($this->vars->forceUpdate || $this->vars->viewport->force) &&
-            $mailbox->search) {
+        if (($this->vars->forceUpdate || $this->vars->viewport->force)
+            && $mailbox->search) {
             $imp_search = $GLOBALS['injector']->getInstance('IMP_Search');
             if (isset($imp_search[strval($mailbox)])) {
                 $imp_search[strval($mailbox)]->invalidateCache();

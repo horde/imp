@@ -57,7 +57,7 @@ class IMP_Ajax_Application extends Horde_Core_Ajax_Application
      * its own application-level authentication). False (the default) is
      * the classic/traditional model.
      *
-     * @see \Horde\Imp\AppAuthMode
+     * @see AppAuthMode
      * @var boolean
      */
     public $federated = false;

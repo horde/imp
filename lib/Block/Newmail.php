@@ -71,7 +71,7 @@ class IMP_Block_Newmail extends Horde_Core_Block
             $imp_ui = new IMP_Mailbox_Ui($inbox);
             $shown = 3;
             if (!empty($this->_params['msgs_shown'])) {
-                $shown = filter_var((string)$this->_params['msgs_shown'], FILTER_VALIDATE_INT);
+                $shown = filter_var((string) $this->_params['msgs_shown'], FILTER_VALIDATE_INT);
                 if ($shown === false || $shown < 1) {
                     $shown = 3;
                 }

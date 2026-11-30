@@ -11,6 +11,8 @@ use Horde\Imap\Client\ImapClient;
 use Horde\Imap\Client\SecureMode;
 use Horde\Socket\Client\Exception\SocketException;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use LogicException;
+use RuntimeException;
 
 /**
  * A lazy, recoverable MailboxConnection backed by a Horde\Imap\Client\ImapClient.
@@ -155,7 +157,7 @@ final class ImpImapConnection implements ImapConnection, LazyMailboxConnection, 
             $this->client->noop();
 
             return true;
-        } catch (ConnectionException | SocketException) {
+        } catch (ConnectionException|SocketException) {
             // The stream is gone. noop() calls connect() internally, so it may
             // have opened a fresh but UNAUTHENTICATED socket before failing (or
             // left one open on a partial failure). Drop it so we never hand a
@@ -213,15 +215,15 @@ final class ImpImapConnection implements ImapConnection, LazyMailboxConnection, 
      * Build the ImapClient from the account's connection parameters and the
      * credential. Does not connect or authenticate.
      *
-     * @throws \LogicException  When the account is not an IMAP account.
-     * @throws \RuntimeException When the credential is not in a usable state.
+     * @throws LogicException  When the account is not an IMAP account.
+     * @throws RuntimeException When the credential is not in a usable state.
      */
     private function buildClient(): ImapClient
     {
         if ($this->account->getProtocol() !== 'imap') {
             // @todo POP3 accounts belong on an ImpPop3Connection; this class is
             //       IMAP-only until that counterpart exists.
-            throw new \LogicException(sprintf(
+            throw new LogicException(sprintf(
                 'ImpImapConnection cannot serve protocol "%s" for account "%s".',
                 $this->account->getProtocol(),
                 $this->account->getId(),
@@ -229,7 +231,7 @@ final class ImpImapConnection implements ImapConnection, LazyMailboxConnection, 
         }
 
         if ($this->credential->getState() !== HasCredentialsState::Present) {
-            throw new \RuntimeException(sprintf(
+            throw new RuntimeException(sprintf(
                 'No usable credential for account "%s" (state: %s).',
                 $this->account->getId(),
                 $this->credential->getState()->name,
@@ -238,9 +240,9 @@ final class ImpImapConnection implements ImapConnection, LazyMailboxConnection, 
 
         $config = new ConnectionConfig(
             hostspec: $this->account->getHostspec(),
-            port:     $this->account->getPort(),
-            secure:   $this->mapSecure($this->account->getSecure()),
-            context:  $this->streamContext,
+            port: $this->account->getPort(),
+            secure: $this->mapSecure($this->account->getSecure()),
+            context: $this->streamContext,
         );
 
         // @todo A future --insecure opt-in would pass

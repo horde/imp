@@ -1525,7 +1525,7 @@ class IMP_Mailbox
         foreach ($out as $val) {
             $tmp[strval($val)] = $val->abbrev_label;
         }
-        asort($tmp, SORT_LOCALE_STRING);
+        Horde\Util\Collation::asort($tmp);
 
         return self::get(array_keys($tmp));
     }

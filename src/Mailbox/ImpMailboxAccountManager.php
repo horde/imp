@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Horde\Imp\Mailbox;
 
+use InvalidArgumentException;
+use LogicException;
+use RuntimeException;
+
 /**
  * Concrete MailboxAccountManager for IMP's federated mailbox model.
  *
@@ -85,7 +89,7 @@ final class ImpMailboxAccountManager implements MailboxAccountManager
     public function getConnection(MailboxAccount $account): MailboxConnection
     {
         if ($this->credentialSource === null) {
-            throw new \LogicException(
+            throw new LogicException(
                 'getConnection() needs a MailboxCredentialSource. This manager '
                     . 'was built without one; use getConnectionWith() with an '
                     . 'explicit credential (the CLI/daemon path).'
@@ -94,7 +98,7 @@ final class ImpMailboxAccountManager implements MailboxAccountManager
 
         $userId = $this->credentialSource->ownerUserId();
         if ($userId === null) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'Cannot open a mailbox connection: no authenticated Horde user '
                     . 'in this request.'
             );
@@ -114,7 +118,7 @@ final class ImpMailboxAccountManager implements MailboxAccountManager
         string $userId,
     ): MailboxConnection {
         if ($credential->getAccountId() !== $account->getId()) {
-            throw new \InvalidArgumentException(sprintf(
+            throw new InvalidArgumentException(sprintf(
                 'Credential is for account "%s", not "%s".',
                 $credential->getAccountId(),
                 $account->getId(),
@@ -134,7 +138,7 @@ final class ImpMailboxAccountManager implements MailboxAccountManager
         $connection = match ($account->getProtocol()) {
             'imap'  => new ImpImapConnection($account, $credential, $userId),
             // @todo 'pop3' => new ImpPop3Connection($account, $credential, $userId),
-            default => throw new \LogicException(sprintf(
+            default => throw new LogicException(sprintf(
                 'No connection type for protocol "%s" (account "%s").',
                 $account->getProtocol(),
                 $account->getId(),

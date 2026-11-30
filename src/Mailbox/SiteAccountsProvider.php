@@ -164,14 +164,14 @@ final class SiteAccountsProvider implements MailboxProvider
         };
 
         return new SiteMailboxAccount(
-            id:           self::PROVIDER_ID . ':' . $key,
-            label:        $config['name'] ?? $key,
-            backendKey:   $key,
-            protocol:     $protocol,
+            id: self::PROVIDER_ID . ':' . $key,
+            label: $config['name'] ?? $key,
+            backendKey: $key,
+            protocol: $protocol,
             capabilities: $capabilities,
-            hostspec:     $config['hostspec'] ?? 'localhost',
-            port:         isset($config['port']) ? (int) $config['port'] : null,
-            secure:       $config['secure'] ?? 'tls',
+            hostspec: $config['hostspec'] ?? 'localhost',
+            port: isset($config['port']) ? (int) $config['port'] : null,
+            secure: $config['secure'] ?? 'tls',
         );
     }
 }

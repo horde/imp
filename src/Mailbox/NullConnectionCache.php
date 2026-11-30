@@ -28,11 +28,7 @@ final class NullConnectionCache implements ConnectionCache
         return null;
     }
 
-    public function set(string $accountId, MailboxConnection $connection): void
-    {
-    }
+    public function set(string $accountId, MailboxConnection $connection): void {}
 
-    public function invalidate(string $accountId): void
-    {
-    }
+    public function invalidate(string $accountId): void {}
 }

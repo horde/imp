@@ -6,6 +6,8 @@ namespace Horde\Imp\Mailbox;
 
 use Horde\Core\Config\BackendConfigLoader;
 use Horde\Injector\Injector;
+use InvalidArgumentException;
+use LogicException;
 
 /**
  * Produces SiteAccountsProvider instances for the DI container and for
@@ -100,7 +102,7 @@ final class SiteAccountsProviderFactory
     public function withBackendKey(string $key): self
     {
         return new self(
-            injector:          $this->injector,
+            injector: $this->injector,
             forcedBackendKeys: [...$this->forcedBackendKeys, $key],
         );
     }
@@ -108,16 +110,16 @@ final class SiteAccountsProviderFactory
     /**
      * Assemble and return a SiteAccountsProvider from the accumulated state.
      *
-     * @throws \LogicException           When called on a DI-created instance that has
+     * @throws LogicException           When called on a DI-created instance that has
      *                                   no stored Injector. Use fromScratch($injector)
      *                                   to start the builder.
-     * @throws \InvalidArgumentException When a forced backend key is not present
+     * @throws InvalidArgumentException When a forced backend key is not present
      *                                   in backends.php.
      */
     public function build(): SiteAccountsProvider
     {
         if ($this->injector === null) {
-            throw new \LogicException(
+            throw new LogicException(
                 'build() requires an Injector. '
                     . 'Start the builder with SiteAccountsProviderFactory::fromScratch($injector).'
             );
@@ -132,7 +134,7 @@ final class SiteAccountsProviderFactory
 
     /**
      * @param string[] $forcedBackendKeys
-     * @throws \InvalidArgumentException When a forced key is absent from backends.php.
+     * @throws InvalidArgumentException When a forced key is absent from backends.php.
      */
     private function assemble(Injector $injector, array $forcedBackendKeys): SiteAccountsProvider
     {
@@ -140,7 +142,7 @@ final class SiteAccountsProviderFactory
 
         foreach ($forcedBackendKeys as $key) {
             if ($backendState->getBackend($key) === null) {
-                throw new \InvalidArgumentException(sprintf(
+                throw new InvalidArgumentException(sprintf(
                     'Backend key "%s" does not exist in backends.php.',
                     $key,
                 ));
@@ -148,7 +150,7 @@ final class SiteAccountsProviderFactory
         }
 
         return new SiteAccountsProvider(
-            backendState:      $backendState,
+            backendState: $backendState,
             forcedBackendKeys: $forcedBackendKeys,
         );
     }

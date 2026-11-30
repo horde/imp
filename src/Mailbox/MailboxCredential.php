@@ -6,6 +6,7 @@ namespace Horde\Imp\Mailbox;
 
 use Horde\Core\Auth\HasCredentialsState;
 use Horde\Sasl\Credentials\Credentials;
+use RuntimeException;
 
 /**
  * Live credential for a specific mailbox account.
@@ -72,7 +73,7 @@ interface MailboxCredential
      * refresh is possible; if the session password is no longer available,
      * implementations MUST throw rather than return stale credentials.
      *
-     * @throws \RuntimeException if getState() is not Present
+     * @throws RuntimeException if getState() is not Present
      */
     public function getSaslCredentials(): Credentials;
 }

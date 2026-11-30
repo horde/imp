@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Horde\Imp\Mailbox;
 
+use RuntimeException;
+use Throwable;
+
 /**
  * Thrown when no MailboxProvider resolves an account for the requested ID.
  *
@@ -21,11 +24,11 @@ namespace Horde\Imp\Mailbox;
  * @license   http://www.horde.org/licenses/gpl GPL
  * @package   IMP
  */
-final class MailboxAccountNotFound extends \RuntimeException
+final class MailboxAccountNotFound extends RuntimeException
 {
     public function __construct(
         private readonly string $accountId,
-        ?\Throwable $previous = null,
+        ?Throwable $previous = null,
     ) {
         parent::__construct(
             sprintf(

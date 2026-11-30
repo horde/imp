@@ -159,8 +159,8 @@ class IMP_Application extends Horde_Registry_Application
          * server/login. Skipped in federated mode to avoid an eager IMAP
          * connection on every pushApp('imp'); the admin capabilities are
          * resolved per-account once an account is opened. */
-        if (!$federated &&
-            empty($injector->getInstance('IMP_Factory_Imap')->create()->config->admin)) {
+        if (!$federated
+            && empty($injector->getInstance('IMP_Factory_Imap')->create()->config->admin)) {
             $this->auth = array_diff($this->auth, ['add', 'list', 'remove']);
         }
 

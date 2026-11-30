@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Horde\Imp\Mailbox;
 
 use Horde\Injector\Injector;
+use LogicException;
 
 /**
  * Assembles ImpMailboxAccountManager from injector-resolved providers and
@@ -126,8 +127,8 @@ final class MailboxAccountManagerFactory
     public function withProvider(MailboxProvider $provider): self
     {
         return new self(
-            injector:        $this->injector,
-            providers:       [...$this->providers, $provider],
+            injector: $this->injector,
+            providers: [...$this->providers, $provider],
             providerClasses: $this->providerClasses,
         );
     }
@@ -141,8 +142,8 @@ final class MailboxAccountManagerFactory
     public function withProviderClass(string $class): self
     {
         return new self(
-            injector:        $this->injector,
-            providers:       $this->providers,
+            injector: $this->injector,
+            providers: $this->providers,
             providerClasses: [...$this->providerClasses, $class],
         );
     }
@@ -151,13 +152,13 @@ final class MailboxAccountManagerFactory
      * Assemble and return an ImpMailboxAccountManager from the ad-hoc list
      * accumulated by the builder.
      *
-     * @throws \LogicException When no Injector is stored (i.e. called on a
+     * @throws LogicException When no Injector is stored (i.e. called on a
      *                         DI-created instance rather than a fromScratch() chain).
      */
     public function build(): MailboxAccountManager
     {
         if ($this->injector === null) {
-            throw new \LogicException(
+            throw new LogicException(
                 'build() requires an Injector. Start the builder with '
                     . 'MailboxAccountManagerFactory::fromScratch($injector).'
             );

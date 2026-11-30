@@ -47,7 +47,7 @@ final class SiteMailboxAccount implements MailboxAccount
         private readonly string $protocol,
         private readonly array $capabilities,
         private readonly string $hostspec = 'localhost',
-        private readonly int|null $port = null,
+        private readonly ?int $port = null,
         private readonly string|false $secure = 'tls',
     ) {}
 

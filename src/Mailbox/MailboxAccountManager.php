@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Horde\Imp\Mailbox;
 
+use InvalidArgumentException;
+use RuntimeException;
+
 /**
  * Primary entry point for mailbox account resolution and connection management.
  *
@@ -61,7 +64,7 @@ interface MailboxAccountManager
      * hold a credential should use getConnectionWith() instead.
      *
      * @throws MailboxAccountNotFound if no provider resolves the account
-     * @throws \RuntimeException if no credential is available for this account
+     * @throws RuntimeException if no credential is available for this account
      */
     public function getConnection(MailboxAccount $account): MailboxConnection;
 
@@ -80,7 +83,7 @@ interface MailboxAccountManager
      *
      * @param string $userId Horde user ID of the account owner.
      *
-     * @throws \InvalidArgumentException if the credential's account ID does not
+     * @throws InvalidArgumentException if the credential's account ID does not
      *                                   match the account.
      */
     public function getConnectionWith(

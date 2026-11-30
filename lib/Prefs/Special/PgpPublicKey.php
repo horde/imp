@@ -59,7 +59,7 @@ class IMP_Prefs_Special_PgpPublicKey implements Horde_Core_Prefs_Ui_Special
             uasort(
                 $pubkey_list,
                 function ($a, $b) {
-                    return strcoll($a['name'], $b['name']);
+                    return Horde\Util\Collation::compare($a['name'], $b['name']);
                 }
             );
             $plist = [];

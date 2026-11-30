@@ -181,7 +181,9 @@ class AuthTestController implements RequestHandlerInterface
                 </td>
                 <td>
                     <?php if ($result['status'] === 'not_found'): /* TODO: Use the routes framework instead of hardcoding this path. Hardcoding this path is bad*/?>
-                    <?php echo "User: " . $this->registry->getAuth(); $creds = $this->registry->getAuthCredential(); echo empty($creds['password']) ? ' (No password in session)' : ' (Password in session)'; ?>
+                    <?php echo "User: " . $this->registry->getAuth();
+                        $creds = $this->registry->getAuthCredential();
+                        echo empty($creds['password']) ? ' (No password in session)' : ' (Password in session)'; ?>
                     <form method="POST" action="/imp/mailboxes/authtest/">
                         <input type="hidden" name="backend_id" value="<?php echo htmlspecialchars($result['backend_id']) ?>">
                         <button type="submit">Retrieve from Session</button>
