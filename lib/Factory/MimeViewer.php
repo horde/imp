@@ -57,8 +57,8 @@ class IMP_Factory_MimeViewer extends Horde_Core_Factory_MimeViewer
         ], $opts);
 
         $sig = implode('|', [
-            spl_object_hash($mime),
-            $opts['contents'] ? spl_object_hash($opts['contents']) : '',
+            spl_object_id($mime),
+            $opts['contents'] ? spl_object_id($opts['contents']) : '',
             strval($opts['type']),
         ]);
 

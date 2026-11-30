@@ -106,7 +106,6 @@ class ContactsTest extends TestCase
     {
         $ref = new ReflectionClass($object);
         $prop = $ref->getProperty($property);
-        $prop->setAccessible(true);
         $prop->setValue($object, $value);
     }
 
@@ -114,7 +113,6 @@ class ContactsTest extends TestCase
     {
         $ref = new ReflectionClass($object);
         $prop = $ref->getProperty($property);
-        $prop->setAccessible(true);
         return $prop->getValue($object);
     }
 }
