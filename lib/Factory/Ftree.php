@@ -46,6 +46,10 @@ class IMP_Factory_Ftree extends Horde_Core_Factory_Injector implements Horde_Shu
 
         if (!($this->_instance instanceof IMP_Ftree)) {
             $this->_instance = new IMP_Ftree();
+        } elseif ($this->_instance->needsReinit()) {
+            /* Built before login completed. Rebuild now with prefs and the
+             * IMAP connection available. */
+            $this->_instance->init();
         }
 
         switch ($registry->getView()) {

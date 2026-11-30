@@ -147,6 +147,20 @@ class IMP_Ftree implements ArrayAccess, Countable, IteratorAggregate, Serializab
     }
 
     /**
+     * Was the tree built as INBOX-only while folder access is available now?
+     *
+     * This happens if the tree was created before the IMAP connection
+     * existed.
+     */
+    public function needsReinit(): bool
+    {
+        global $injector;
+
+        return ($this->_accounts[self::BASE_ELT] ?? null) instanceof IMP_Ftree_Account_Inboxonly
+            && $injector->getInstance('IMP_Factory_Imap')->create()->access(IMP_Imap::ACCESS_FOLDERS);
+    }
+
+    /**
      * Initialize the tree.
      */
     public function init()
