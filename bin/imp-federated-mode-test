@@ -6,7 +6,8 @@
  * Usage:
  *   imp-federated-mode-test --mail-server imap \
  *                    --mailbox-username alice \
- *                    --mailbox-password s3cr3t
+ *                    --mailbox-password s3cr3t \
+ *                    [--flat] [--ascii] [--list-folder INBOX.social]
  *
  * Requires app_auth_mode = 'federated' in var/config/imp/conf.php.
  *
@@ -41,8 +42,22 @@ use Horde\Argv\Modern\Enum\{OptionAction, OptionType};
 use Horde\Argv\Modern\Builder\ParserBuilder;
 use Horde\Cli\Cli;
 use Horde\Core\Config\BackendConfigLoader;
+use Horde\Cli\Color;
 use Horde\Imp\AppAuthMode;
+use Horde\Imp\Ftree\CliRenderer;
+use Horde\Imp\Ftree\InMemoryTreePreferences;
+use Horde\Imp\Ftree\PolledStatus;
+use Horde\Imp\Ftree\Tree;
+use Horde\Imp\Ftree\TreeRows;
+use Horde\Imp\Ftree\TreeView;
+use Horde\Imp\Mailbox\Folder\FolderListMode;
 use Horde\Imap\Client\Exception\AuthenticationException;
+use Horde\Imap\Client\Exception\CapabilityNotSupportedException;
+use Horde\Imap\Client\ImapFetchQuery;
+use Horde\Imap\Client\ImapIdSet;
+use Horde\Imap\Client\ImapSearchQuery;
+use Horde\Imap\Client\OpenMode;
+use Horde\Imap\Client\SortCriteria;
 use Horde\Imap\Client\Exception\ConnectionException;
 use Horde\Imap\Client\MailboxListMode;
 use Horde\Imp\Mailbox\ImpImapConnection;
@@ -104,6 +119,30 @@ $parser = ParserBuilder::create()
             ->help('Skip TLS certificate verification (diagnostic use only)')
             ->build()
     )
+    ->addOption(
+        OptionBuilder::create()
+            ->long('--flat')
+            ->dest('flat')
+            ->action(OptionAction::StoreTrue)
+            ->help('List mailbox names flat instead of rendering the folder tree')
+            ->build()
+    )
+    ->addOption(
+        OptionBuilder::create()
+            ->long('--ascii')
+            ->dest('ascii')
+            ->action(OptionAction::StoreTrue)
+            ->help('Draw the folder tree with ASCII instead of box-drawing characters')
+            ->build()
+    )
+    ->addOption(
+        OptionBuilder::create()
+            ->long('--list-folder')
+            ->dest('list_folder')
+            ->metavar('MAILBOX')
+            ->help('Also print the subjects of the latest 25 messages of this mailbox (e.g. INBOX or INBOX.social)')
+            ->build()
+    )
     ->build();
 
 $result    = $parser->parse();
@@ -111,6 +150,9 @@ $serverKey = $result->options->get('mail_server');
 $username  = $result->options->get('mailbox_username');
 $password  = $result->options->get('mailbox_password');
 $insecure  = (bool) $result->options->get('insecure');
+$flat      = (bool) $result->options->get('flat');
+$ascii     = (bool) $result->options->get('ascii');
+$listFolder = $result->options->get('list_folder');
 
 $missing = array_keys(array_filter([
     '--mail-server'      => empty($serverKey),
@@ -202,13 +244,73 @@ $cli->message($cli->green('Login successful.'));
 $cli->writeln('');
 $cli->writeln($cli->bold('Mailboxes:'));
 
-$mailboxes = $connection->getClient()->listMailboxes('*', MailboxListMode::All, ['flat' => true]);
+if ($flat) {
+    $mailboxes = $connection->getClient()->listMailboxes('*', MailboxListMode::All, ['flat' => true]);
 
-if ($mailboxes === []) {
-    $cli->writeln('  (none found)');
+    if ($mailboxes === []) {
+        $cli->writeln('  (none found)');
+    } else {
+        foreach ($mailboxes as $mbox) {
+            $cli->writeln('  ' . $mbox);
+        }
+    }
 } else {
-    foreach ($mailboxes as $mbox) {
-        $cli->writeln('  ' . $mbox);
+    $tree = new Tree(new InMemoryTreePreferences());
+    $tree->addAccount($account->getId(), $account->getLabel());
+    $tree->addEntries($account->getId(), $connection->getFolders()->list(FolderListMode::All));
+    $tree->expandAll();
+
+    $unseen = [];
+    foreach ($tree as $node) {
+        if ($node->isInbox()) {
+            try {
+                $unseen[$node->id] = $connection->getStatus('INBOX');
+            } catch (Exception) {
+            }
+        }
+    }
+    $rows = TreeRows::build($tree, TreeView::of($tree), [], PolledStatus::unseen($unseen));
+    $renderer = new CliRenderer(new Color(), !$ascii);
+    $cli->writeln(rtrim($renderer->render($rows), "\n"));
+}
+
+if (is_string($listFolder) && $listFolder !== '') {
+    $cli->writeln('');
+    $cli->writeln($cli->bold(sprintf('Latest messages in "%s":', $listFolder)));
+
+    try {
+        $client = $connection->getClient();
+        $client->openMailbox($listFolder, OpenMode::Readonly);
+        $all = (new ImapSearchQuery())->all();
+        try {
+            $match = $client->search($listFolder, $all, ['sort' => [SortCriteria::Reverse, SortCriteria::Arrival]])->match;
+            $uids = $match->toArray();
+        } catch (CapabilityNotSupportedException) {
+            // No server-side SORT: the highest UIDs are the newest.
+            $uids = $client->search($listFolder, $all)->match->toArray();
+            rsort($uids);
+        }
+        $uids = array_slice($uids, 0, 25);
+
+        if ($uids === []) {
+            $cli->writeln('  (no messages)');
+        } else {
+            $subjects = [];
+            foreach ($client->fetch($listFolder, new ImapIdSet($uids), (new ImapFetchQuery())->envelope()) as $uid => $message) {
+                $subject = $message->getEnvelope()->subject;
+                if (str_contains($subject, '=?')) {
+                    $subject = iconv_mime_decode($subject, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8') ?: $subject;
+                }
+                // Server data: no control characters or escape sequences on the terminal.
+                $subjects[$uid] = preg_replace('/[\x00-\x1f\x7f]/', '?', $subject);
+            }
+            // The fetch may answer in any order; keep newest first.
+            foreach ($uids as $uid) {
+                $cli->writeln(sprintf('  %6s  %s', $uid, $subjects[$uid] ?? '(no envelope)'));
+            }
+        }
+    } catch (Exception $e) {
+        $cli->writeln($cli->red('  Could not list "' . $listFolder . '": ' . $e->getMessage()));
     }
 }
 

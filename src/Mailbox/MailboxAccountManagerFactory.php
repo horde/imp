@@ -56,8 +56,8 @@ final class MailboxAccountManagerFactory
 
     /**
      * Ordered list of MailboxProvider classes to resolve from the injector.
-     * Priority is determined by each provider's getPriority() return value;
-     * declaration order here is a tiebreaker only.
+     * Priority is determined by each provider's getPriority() return value.
+     * Declaration order here is a tiebreaker only.
      *
      * @var list<class-string<MailboxProvider>>
      */
@@ -149,8 +149,8 @@ final class MailboxAccountManagerFactory
     }
 
     /**
-     * Assemble and return an ImpMailboxAccountManager from the ad-hoc list
-     * accumulated by the builder.
+     * Assemble and return an ImpMailboxAccountManager from the ad hoc list
+     * collected by the builder.
      *
      * @throws LogicException When no Injector is stored (i.e. called on a
      *                         DI-created instance rather than a fromScratch() chain).
@@ -176,7 +176,7 @@ final class MailboxAccountManagerFactory
     }
 
     // -------------------------------------------------------------------------
-    // Shared assembly — used by both create() and build()
+    // Shared assembly used by both create() and build()
     // -------------------------------------------------------------------------
 
     /**

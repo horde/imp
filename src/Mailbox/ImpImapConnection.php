@@ -9,6 +9,7 @@ use Horde\Imap\Client\ConnectionConfig;
 use Horde\Imap\Client\Exception\ConnectionException;
 use Horde\Imap\Client\ImapClient;
 use Horde\Imap\Client\SecureMode;
+use Horde\Imap\Client\StatusFlag;
 use Horde\Socket\Client\Exception\SocketException;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use LogicException;
@@ -135,6 +136,20 @@ final class ImpImapConnection implements ImapConnection, LazyMailboxConnection, 
         }
 
         return $this->client;
+    }
+
+    public function getFolders(): Folder\Folders
+    {
+        return new Folder\ImapFolders($this);
+    }
+
+    public function getStatus(string $mailbox): MailboxStatus
+    {
+        return MailboxStatus::fromProtocol($this->getClient()->status(
+            $mailbox,
+            StatusFlag::Messages->value | StatusFlag::Recent->value | StatusFlag::Unseen->value
+                | StatusFlag::UidNext->value | StatusFlag::UidValidity->value
+        ));
     }
 
     /**

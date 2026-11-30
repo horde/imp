@@ -30,13 +30,15 @@ use RuntimeException;
 interface MailboxAccountManager
 {
     /**
-     * Returns all accounts from all registered providers, ordered by
-     * provider priority (lowest integer first).
+     * Returns all accounts from all registered providers
+     *
+     * Ordered by provider priority (lowest integer first).
      *
      * Providers are constructed by the DI container with whatever user-scoped
-     * services they require; no runtime argument is needed here.
-     * The returned array is keyed numerically; callers MUST NOT rely on array
-     * keys for identity — use MailboxAccount::getId() instead.
+     * services they require. No runtime argument is needed here.
+     *
+     * The returned array is keyed numerically
+     * Callers MUST NOT rely on array keys for identity. Use MailboxAccount::getId() instead.
      *
      * @return MailboxAccount[]
      */
@@ -45,7 +47,7 @@ interface MailboxAccountManager
     /**
      * Returns the account with the given ID.
      *
-     * Providers are queried in priority order; the first match is returned.
+     * Providers are queried in priority order, first match wins.
      * The full provider set is not necessarily consulted once a match is found.
      *
      * @throws MailboxAccountNotFound if no provider resolves the account
@@ -53,8 +55,9 @@ interface MailboxAccountManager
     public function getAccount(string $id): MailboxAccount;
 
     /**
-     * Returns a connection handle for the given account, resolving the
-     * credential and owning user from the ambient request context (session
+     * Returns a connection handle for the given account
+     *
+     * Credential and owning user come from the request context (session
      * credential store / vault).
      *
      * No protocol stream is opened until a data-access method is called on
@@ -72,13 +75,13 @@ interface MailboxAccountManager
      * Returns a connection handle for the given account using an explicitly
      * supplied credential and owner.
      *
-     * This is the operation for contexts with no ambient session: daemons,
-     * Swoole workers, queue consumers, and CLI diagnostics that unrolled the
-     * credential themselves. Connections are cached per (userId, accountId),
-     * so one process may hold distinct connections to the same backend for
-     * different users without collision.
+     * This is the operation for contexts with no session context:
      *
-     * No protocol stream is opened until a data-access method is called on
+     * Daemons, Swoole workers, queue consumers and CLI diagnostics must provide the credential themselves.
+     *
+     * Connections are cached per (userId, accountId)
+     *
+     * No protocol stream is opened until a data access method is called on
      * the returned object.
      *
      * @param string $userId Horde user ID of the account owner.

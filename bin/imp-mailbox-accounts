@@ -1,0 +1,55 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Manage the additional mailbox accounts of a Horde user.
+ *
+ * Usage:
+ *   imp-mailbox-accounts --user alice list
+ *   imp-mailbox-accounts --user alice add Work --host imap.example.com --username alice@example.com
+ *   imp-mailbox-accounts --user alice rename Work Office
+ *   imp-mailbox-accounts --user alice set-username Office alice@corp.example.com
+ *   imp-mailbox-accounts --user alice set-password Office [--password-stdin]
+ *   imp-mailbox-accounts --user alice test-connect Office [--ask-password]
+ *   imp-mailbox-accounts --user alice delete Office [--yes]
+ *
+ * WIP:
+ *
+ * Account data is kept in the user's preferences. Logins are kept encrypted
+ * in Horde's credential store. Passwords are prompted or read from standard
+ * input. For security reasons, passwords cannot be passed as arguments.
+ *
+ * Copyright 2026 The Horde Project (http://www.horde.org/)
+ *
+ * See the enclosed file LICENSE for license information (GPL). If you
+ * did not receive this file, see http://www.horde.org/licenses/gpl.
+ *
+ * @category  Horde
+ * @copyright 2026 The Horde Project
+ * @license   http://www.horde.org/licenses/gpl GPL
+ * @package   IMP
+ */
+
+declare(strict_types=1);
+
+$baseFile = __DIR__ . '/../lib/Application.php';
+if (file_exists($baseFile)) {
+    require_once $baseFile;
+} else {
+    fwrite(STDERR, 'Could not locate Application.php at ' . $baseFile . PHP_EOL);
+    exit(1);
+}
+Horde_Registry::appInit('imp', ['cli' => true]);
+
+use Horde\Cli\Cli;
+use Horde\Imp\Cli\Accounts\AccountsCli;
+use Horde\Imp\Mailbox\UserAccount\Legacy\LegacyRemoteAccountImporter;
+use Horde\Imp\Mailbox\UserAccount\UserMailboxAccounts;
+
+$args = $GLOBALS['argv'];
+array_shift($args);
+
+exit((new AccountsCli(
+    new Cli(),
+    $injector->get(UserMailboxAccounts::class),
+    importer: $injector->get(LegacyRemoteAccountImporter::class)
+))->run($args));

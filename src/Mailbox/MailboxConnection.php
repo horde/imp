@@ -44,4 +44,17 @@ interface MailboxConnection
      * the next call to a data-access method will re-open the connection.
      */
     public function disconnect(): void;
+
+    /**
+     * The folders this account offers. Accounts without folder support
+     * (POP3) report INBOX only.
+     */
+    public function getFolders(): Folder\Folders;
+
+    /**
+     * Current message counts of a mailbox.
+     *
+     * @throws \Exception If the mailbox does not exist or the server fails.
+     */
+    public function getStatus(string $mailbox): MailboxStatus;
 }
