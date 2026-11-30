@@ -1,0 +1,215 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Test federated-mode mailbox connectivity against a named IMP backend.
+ *
+ * Usage:
+ *   imp-federated-mode-test --mail-server imap \
+ *                    --mailbox-username alice \
+ *                    --mailbox-password s3cr3t
+ *
+ * Requires app_auth_mode = 'federated' in var/config/imp/conf.php.
+ *
+ * NOTE: Passing passwords on the command line exposes them in process
+ * listings. Use only in controlled environments for diagnostic purposes.
+ *
+ * Copyright 2026 The Horde Project (http://www.horde.org/)
+ *
+ * See the enclosed file LICENSE for license information (GPL). If you
+ * did not receive this file, see http://www.horde.org/licenses/gpl.
+ *
+ * @author    Ralf Lang <ralf.lang@ralf-lang.de>
+ * @category  Horde
+ * @copyright 2026 The Horde Project
+ * @license   http://www.horde.org/licenses/gpl GPL
+ * @package   IMP
+ */
+
+declare(strict_types=1);
+
+$baseFile = __DIR__ . '/../lib/Application.php';
+if (file_exists($baseFile)) {
+    require_once $baseFile;
+} else {
+    fwrite(STDERR, 'Could not locate Application.php at ' . $baseFile . PHP_EOL);
+    exit(1);
+}
+Horde_Registry::appInit('imp', ['cli' => true]);
+
+use Horde\Argv\Modern\Builder\OptionBuilder;
+use Horde\Argv\Modern\Enum\{OptionAction, OptionType};
+use Horde\Argv\Modern\Builder\ParserBuilder;
+use Horde\Cli\Cli;
+use Horde\Core\Config\BackendConfigLoader;
+use Horde\Imp\AppAuthMode;
+use Horde\Imap\Client\Exception\AuthenticationException;
+use Horde\Imap\Client\Exception\ConnectionException;
+use Horde\Imap\Client\MailboxListMode;
+use Horde\Imp\Mailbox\ImpImapConnection;
+use Horde\Imp\Mailbox\LiteralMailboxCredential;
+use Horde\Imp\Mailbox\MailboxAccountManagerFactory;
+use Horde\Imp\Mailbox\SiteAccountsProviderFactory;
+
+$cli = new Cli();
+
+/* Bail out unless federated mode */
+
+$appAuthMode = $injector->get(AppAuthMode::class);
+
+if (!$appAuthMode->isFederated()) {
+    $cli->fatal(
+        "This tool requires app_auth_mode = 'federated' in var/config/imp/conf.php.\n" .
+        'Current mode: ' . $appAuthMode->get()
+    );
+}
+
+/* Argument parsing */
+
+$parser = ParserBuilder::create()
+    ->withUsage(
+        '%prog --mail-server KEY --mailbox-username USER --mailbox-password PASS'
+    )
+    ->withDescription(
+        'Test federated IMAP connectivity against a named IMP backend.'
+    )
+    ->addOption(
+        OptionBuilder::create()
+            ->long('--mail-server')
+            ->dest('mail_server')
+            ->metavar('KEY')
+            ->help('Backend key from backends.php (e.g. "imap", "advanced")')
+            ->build()
+    )
+    ->addOption(
+        OptionBuilder::create()
+            ->long('--mailbox-username')
+            ->dest('mailbox_username')
+            ->metavar('USER')
+            ->help('IMAP username')
+            ->build()
+    )
+    ->addOption(
+        OptionBuilder::create()
+            ->long('--mailbox-password')
+            ->dest('mailbox_password')
+            ->metavar('PASS')
+            ->help('IMAP password (diagnostic use only; visible in process list)')
+            ->build()
+    )
+    ->addOption(
+        OptionBuilder::create()
+            ->long('--insecure')
+            ->dest('insecure')
+            ->action(OptionAction::StoreTrue)
+            ->help('Skip TLS certificate verification (diagnostic use only)')
+            ->build()
+    )
+    ->build();
+
+$result    = $parser->parse();
+$serverKey = $result->options->get('mail_server');
+$username  = $result->options->get('mailbox_username');
+$password  = $result->options->get('mailbox_password');
+$insecure  = (bool) $result->options->get('insecure');
+
+$missing = array_keys(array_filter([
+    '--mail-server'      => empty($serverKey),
+    '--mailbox-username' => empty($username),
+    '--mailbox-password' => empty($password),
+]));
+
+if ($missing !== []) {
+    $cli->fatal('Missing required options: ' . implode(', ', $missing));
+}
+
+/* Backend lookup */
+
+$backendState = $injector->get(BackendConfigLoader::class)->load('imp', 'backends.php', 'servers');
+
+if ($backendState->getBackend($serverKey) === null) {
+    $available = implode(', ', array_keys($backendState->listBackends()));
+    $cli->fatal(sprintf(
+        'Backend "%s" not found or is disabled in backends.php.' . "\n" .
+        'Available backends: %s',
+        $serverKey,
+        $available ?: '(none enabled)'
+    ));
+}
+
+/* MailboxAccountManager: Inplace wiring via SiteAccountsProvider
+
+ Builds a SiteAccountsProvider for the named backend via its own factory
+ builder. This enables the key even if backends.php marks it disabled.
+*/
+
+$siteProvider = SiteAccountsProviderFactory::fromScratch($injector)
+    ->withBackendKey($serverKey)
+    ->build();
+
+$manager  = MailboxAccountManagerFactory::fromScratch($injector)
+    ->withProvider($siteProvider)
+    ->build();
+
+$accounts = $manager->getAccounts();
+$cli->message(sprintf(
+    'MailboxAccountManager: %d account(s) resolved for backend "%s".',
+    count($accounts),
+    $serverKey
+));
+
+if ($accounts === []) {
+    $cli->fatal(sprintf('No account resolved for backend "%s".', $serverKey));
+}
+
+$account   = $accounts[0];
+
+$cli->message(sprintf(
+    'Backend "%s": %s:%s  secure=%s  protocol=%s',
+    $serverKey,
+    $account->getHostspec(),
+    $account->getPort() ?? 'default',
+    var_export($account->getSecure(), true),
+    $account->getProtocol()
+));
+
+$credential = new LiteralMailboxCredential(
+    accountId: $account->getId(),
+    username:  $username,
+    password:  $password,
+);
+
+/* Lazy connection: Construct but do not open yet.
+   In this diagnostic the connection owner is the supplied mailbox username
+   In request handling code it would be the authenticated Horde user ID. */
+
+$connection = new ImpImapConnection($account, $credential, $username);
+
+$cli->message('');
+$cli->message('Connecting and authenticating...');
+
+try {
+    $connection->getClient()->login();
+} catch (AuthenticationException $e) {
+    $cli->fatal('Authentication failed: ' . $e->getMessage());
+} catch (ConnectionException $e) {
+    $cli->fatal('Connection failed: ' . $e->getMessage());
+}
+
+$cli->message($cli->green('Login successful.'));
+
+/* Mailbox listing and cleanup */
+
+$cli->writeln('');
+$cli->writeln($cli->bold('Mailboxes:'));
+
+$mailboxes = $connection->getClient()->listMailboxes('*', MailboxListMode::All, ['flat' => true]);
+
+if ($mailboxes === []) {
+    $cli->writeln('  (none found)');
+} else {
+    foreach ($mailboxes as $mbox) {
+        $cli->writeln('  ' . $mbox);
+    }
+}
+
+$connection->disconnect();
