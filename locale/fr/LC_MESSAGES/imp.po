@@ -22,7 +22,7 @@ msgstr ""
 "Project-Id-Version: imp\n"
 "Report-Msgid-Bugs-To: dev@lists.horde.org\n"
 "POT-Creation-Date: 2026-08-17 20:46+0200\n"
-"PO-Revision-Date: 2026-08-17 21:15+0200\n"
+"PO-Revision-Date: 2026-12-03 16:01+0100\n"
 "Last-Translator: Jean Charles Delépine <delepine@u-picardie.fr>\n"
 "Language-Team: French <i18n@lists.horde.org>\n"
 "Language: fr\n"
@@ -370,12 +370,12 @@ msgstr "Ajouter %s à mon carnet d'adresses"
 
 #: templates/prefs/remote.html.php:111
 msgid "Add Account"
-msgstr "Ajouter le compte"
+msgstr "Ajouter un compte"
 
 #: templates/dynamic/compose.html.php:158
 #: templates/smartmobile/compose.html.php:88
 msgid "Add Attachment"
-msgstr "Ajouter la pièce jointe"
+msgstr "Ajouter une pièce jointe"
 
 #: templates/dynamic/compose.html.php:140
 msgid "Add Bcc"
