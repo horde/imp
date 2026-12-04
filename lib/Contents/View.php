@@ -353,6 +353,22 @@ class IMP_Contents_View
         $GLOBALS['session']->checkToken($vars->get(self::VIEW_TOKEN_PARAM));
     }
 
+    /**
+     * Validate the download token before any mailbox is opened.
+     *
+     * Static counterpart to checkToken() so callers can verify the CSRF
+     * token before constructing an IMP_Contents_View (which opens the
+     * mailbox and sends data to the IMAP server).
+     *
+     * @param Horde_Variables $vars  Form variables.
+     *
+     * @throws Horde_Exception  Exception on incorrect token.
+     */
+    public static function validateRequestToken(Horde_Variables $vars)
+    {
+        $GLOBALS['session']->checkToken($vars->get(self::VIEW_TOKEN_PARAM));
+    }
+
     /* Static methods. */
 
     /**

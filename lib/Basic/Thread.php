@@ -29,6 +29,9 @@ class IMP_Basic_Thread extends IMP_Basic_Base
     {
         global $injector, $notification, $page_output;
 
+        /* Validate the token before any mailbox is opened. */
+        IMP_Contents_View::validateRequestToken($this->vars);
+
         $imp_mailbox = $this->indices->mailbox->list_ob;
 
         switch ($mode = $this->vars->get('mode', 'thread')) {

@@ -46,18 +46,19 @@ case 'compose_attach_preview':
     break;
 
 case 'print_attach':
+    IMP_Contents_View::validateRequestToken($vars);
     $view_ob = new IMP_Contents_View(new IMP_Indices_Mailbox($vars));
-    $view_ob->checkToken($vars);
     $res = $view_ob->printAttach($vars->id);
     break;
 
 case 'view_attach':
+    IMP_Contents_View::validateRequestToken($vars);
     $view_ob = new IMP_Contents_View(new IMP_Indices_Mailbox($vars));
-    $view_ob->checkToken($vars);
     $res = $view_ob->viewAttach($vars->id, $vars->mode, $vars->autodetect, $vars->ctype);
     break;
 
 case 'view_source':
+    IMP_Contents_View::validateRequestToken($vars);
     $view_ob = new IMP_Contents_View(new IMP_Indices_Mailbox($vars));
     $res = $view_ob->viewSource();
     break;

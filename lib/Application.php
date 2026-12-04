@@ -430,6 +430,7 @@ class IMP_Application extends Horde_Registry_Application
             return $view_ob->downloadAttach($vars->id);
 
         case 'download_mbox':
+            IMP_Contents_View::validateRequestToken($vars);
             $mlist = IMP_Mailbox::formFrom($vars->mbox_list);
             $mbox = $injector->getInstance('IMP_Mbox_Generate')->generate($mlist);
             $name = is_array($mlist)
@@ -474,6 +475,7 @@ class IMP_Application extends Horde_Registry_Application
             return $view_ob->downloadRender($vars->id, $vars->mode, $vars->ctype);
 
         case 'save_message':
+            IMP_Contents_View::validateRequestToken($vars);
             $view_ob = new IMP_Contents_View(new IMP_Indices_Mailbox($vars));
             return $view_ob->saveMessage();
         }
