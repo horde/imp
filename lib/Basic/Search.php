@@ -49,7 +49,7 @@ class IMP_Basic_Search extends IMP_Basic_Base
      */
     protected function _init()
     {
-        global $injector, $notification, $page_output, $prefs, $registry;
+        global $injector, $notification, $page_output, $prefs, $registry, $session;
 
         /* Define the criteria list. */
         $criteria = array(
@@ -171,6 +171,11 @@ class IMP_Basic_Search extends IMP_Basic_Base
         /* Generate the search query if 'criteria_form' is present in the form
          * data. */
         if ($this->vars->criteria_form) {
+            /* Building and saving a search is state-changing and sends
+             * user-controlled data to the IMAP server: require a valid CSRF
+             * token. */
+            $session->checkToken($this->vars->search_token);
+
             $c_list = array();
 
             foreach (json_decode($this->vars->criteria_form) as $val) {
@@ -355,6 +360,7 @@ class IMP_Basic_Search extends IMP_Basic_Base
         $view->addHelper('FormTag');
 
         $view->action = self::url();
+        $view->search_token = $session->getToken();
 
         /* Determine if we are editing a search query. */
         $q_ob = $default_mailbox->getSearchOb();

@@ -88,7 +88,7 @@ class IMP_Dynamic_Message extends IMP_Dynamic_Base
                 IMP_Basic_Listinfo::url(array(
                     'buid' => $buid,
                     'mailbox' => $this->indices->mailbox
-                )), array(
+                ))->add(IMP_Contents_View::addToken()), array(
                     'urlencode' => true
                 )
             );

@@ -1,4 +1,5 @@
 <form id="search_form" action="<?php echo $this->action ?>" method="post">
+ <input type="hidden" name="search_token" value="<?php echo $this->h($this->search_token) ?>" />
  <input class="hidden" name="criteria_form" id="criteria_form" value="" />
  <input class="hidden" name="mboxes_form" id="mboxes_form" value="" />
 
