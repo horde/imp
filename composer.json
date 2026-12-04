@@ -25,7 +25,7 @@
         "webmail",
         "imap"
     ],
-    "time": "2026-11-13",
+    "time": "2026-12-04",
     "repositories": [],
     "require": {
         "horde/horde-installer-plugin": "dev-FRAMEWORK_6_0 || ^3 || ^2",
@@ -103,7 +103,6 @@
     "bin": [
         "bin/imp-admin-upgrade",
         "bin/imp-bounce-spam",
-        "bin/imp-federated-mode-test",
         "bin/imp-mailbox-decode",
         "bin/imp-query-imap-cache",
         "bin/imp-test-imap",
@@ -112,11 +111,6 @@
     "config": {
         "allow-plugins": {
             "horde/horde-installer-plugin": true
-        }
-    },
-    "extra": {
-        "branch-alias": {
-            "dev-FRAMEWORK_6_0": "7.x-dev"
         }
     }
 }

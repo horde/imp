@@ -28,10 +28,10 @@ authors:
     active: false
     role: lead
 version:
-  release: 7.2.1
+  release: 7.2.2
   api: 7.0.0alpha1
 state:
-  release: stable
+  release: ''
   api: alpha
 license:
   identifier: GPL-2.0-only
