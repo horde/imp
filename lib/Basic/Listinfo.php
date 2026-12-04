@@ -30,6 +30,9 @@ class IMP_Basic_Listinfo extends IMP_Basic_Base
     {
         global $injector, $page_output;
 
+        /* Validate the token before any mailbox is opened. */
+        IMP_Contents_View::validateRequestToken($this->vars);
+
         /* Parse the message. */
         try {
             $imp_contents = $injector->getInstance('IMP_Factory_Contents')->create($this->indices);
