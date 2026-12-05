@@ -6,7 +6,7 @@
  * @license    GPL-2 (http://www.horde.org/licenses/gpl)
  */
 
-document.observe('dom:loaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
     window.CKEDITOR && window.CKEDITOR.on('dialogDefinition', function(ev) {
         var params, rf, upload,
             definition = ev.data.definition;

@@ -1200,7 +1200,7 @@ var ImpCompose = {
             return;
         }
 
-        switch (e.element().readAttribute('id')) {
+        switch (e.target.readAttribute('id')) {
         case 'togglebcc':
             this.toggleCC('bcc');
             this.resizeMsgArea();
@@ -1382,7 +1382,7 @@ var ImpCompose = {
 
     changeHandler: function(e)
     {
-        switch (e.element().readAttribute('id')) {
+        switch (e.target.readAttribute('id')) {
         case 'identity':
             if (!this.changeIdentity()) {
                 $('identity').setValue(this.last_identity);
@@ -1510,7 +1510,7 @@ var ImpCompose = {
 
         /* Initialize redirect elements. */
         if (ImpCore.conf.redirect) {
-            $('redirect').observe('submit', Event.stop);
+            $('redirect').addEventListener('submit', Event.stop);
             if (ImpCore.conf.URI_ABOOK) {
                 $('redirect_sendto').down('TD.label SPAN').addClassName('composeAddrbook');
             }
@@ -1526,12 +1526,12 @@ var ImpCompose = {
         /* Attach event handlers. */
         if (Prototype.Browser.IE) {
             // IE doesn't bubble change events.
-            $('identity').observe('change', this.changeHandler.bindAsEventListener(this));
+            $('identity').addEventListener('change', this.changeHandler.bind(this));
         } else {
-            document.observe('change', this.changeHandler.bindAsEventListener(this));
+            document.addEventListener('change', this.changeHandler.bind(this));
         }
-        $('compose').observe('submit', Event.stop);
-        $('htmlcheckbox').up('LABEL').observe('mouseup', function() {
+        $('compose').addEventListener('submit', Event.stop);
+        $('htmlcheckbox').up('LABEL').addEventListener('mouseup', function() {
             if (!this.editor_on ||
                 window.confirm(ImpCore.text.toggle_html)) {
                 this.toggleHtmlEditor();
@@ -1543,7 +1543,7 @@ var ImpCompose = {
         this.attachlist = new this.classes.Attachlist(this);
 
         if ((tmp = $('atcdrop'))) {
-            tmp.observe('DragHandler:drop', this.attachlist.uploadAttach.bindAsEventListener(this.attachlist));
+            tmp.addEventListener('DragHandler:drop', this.attachlist.uploadAttach.bind(this.attachlist));
             DragHandler.dropelt = tmp;
             DragHandler.droptarget = $('atcdiv');
             DragHandler.hoverclass = 'atcdrop_over';
@@ -1645,12 +1645,12 @@ ImpCompose.classes.Attachlist = Class.create({
 
         /* Attach event handlers. */
         if (tmp) {
-            document.observe('HordeCore:runTasks', this.tasksHandler.bindAsEventListener(this));
+            document.addEventListener('HordeCore:runTasks', this.tasksHandler.bind(this));
             if (Prototype.Browser.IE) {
                 // IE doesn't bubble change events.
-                tmp.observe('change', this.changeHandler.bindAsEventListener(this));
+                tmp.addEventListener('change', this.changeHandler.bind(this));
             } else {
-                document.observe('change', this.changeHandler.bindAsEventListener(this));
+                document.addEventListener('change', this.changeHandler.bind(this));
             }
         }
     },
@@ -2008,7 +2008,7 @@ ImpCompose.classes.Attachlist = Class.create({
 
     changeHandler: function(e)
     {
-        switch (e.element().readAttribute('id')) {
+        switch (e.target.readAttribute('id')) {
         case 'upload':
             this.uploadAttach($('upload'));
             break;
@@ -2036,38 +2036,38 @@ ImpCompose.classes.Attachlist = Class.create({
 });
 
 /* Attach event handlers. */
-document.observe('dom:loaded', ImpCompose.onDomLoad.bind(ImpCompose));
-document.observe('HordeCore:click', ImpCompose.clickHandler.bindAsEventListener(ImpCompose));
-document.observe('keydown', ImpCompose.keydownHandler.bindAsEventListener(ImpCompose));
-Event.observe(window, 'resize', ImpCompose.resizeMsgArea.bindAsEventListener(ImpCompose));
+document.addEventListener('DOMContentLoaded', ImpCompose.onDomLoad.bind(ImpCompose));
+document.addEventListener('HordeCore:click', ImpCompose.clickHandler.bind(ImpCompose));
+document.addEventListener('keydown', ImpCompose.keydownHandler.bind(ImpCompose));
+window.addEventListener('resize', ImpCompose.resizeMsgArea.bind(ImpCompose));
 
 /* Other UI event handlers. */
-document.observe('AutoComplete:resize', ImpCompose.resizeMsgArea.bind(ImpCompose));
-document.observe('ImpContacts:update', ImpCompose.onContactsUpdate.bindAsEventListener(ImpCompose));
+document.addEventListener('AutoComplete:resize', ImpCompose.resizeMsgArea.bind(ImpCompose));
+document.addEventListener('ImpContacts:update', ImpCompose.onContactsUpdate.bind(ImpCompose));
 
 /* ContextSensitive functions. */
-document.observe('ContextSensitive:click', ImpCompose.contextOnClick.bindAsEventListener(ImpCompose));
-document.observe('ContextSensitive:show', ImpCompose.contextOnShow.bindAsEventListener(ImpCompose));
+document.addEventListener('ContextSensitive:click', ImpCompose.contextOnClick.bind(ImpCompose));
+document.addEventListener('ContextSensitive:show', ImpCompose.contextOnShow.bind(ImpCompose));
 
 /* Initialize spellchecker. */
-document.observe('SpellChecker:after', ImpCompose._onSpellCheckAfter.bind(ImpCompose));
-document.observe('SpellChecker:before', ImpCompose._onSpellCheckBefore.bind(ImpCompose));
-document.observe('SpellChecker:error', ImpCompose._onSpellCheckError.bind(ImpCompose));
-document.observe('SpellChecker:noerror', ImpCompose._onSpellCheckNoError.bind(ImpCompose));
+document.addEventListener('SpellChecker:after', ImpCompose._onSpellCheckAfter.bind(ImpCompose));
+document.addEventListener('SpellChecker:before', ImpCompose._onSpellCheckBefore.bind(ImpCompose));
+document.addEventListener('SpellChecker:error', ImpCompose._onSpellCheckError.bind(ImpCompose));
+document.addEventListener('SpellChecker:noerror', ImpCompose._onSpellCheckNoError.bind(ImpCompose));
 
 /* Catch dialog actions. */
-document.observe('ImpPassphraseDialog:success', ImpCompose.retrySubmit.bind(ImpCompose));
+document.addEventListener('ImpPassphraseDialog:success', ImpCompose.retrySubmit.bind(ImpCompose));
 
 /* Catch tasks. */
-document.observe('HordeCore:runTasks', function(e) {
+document.addEventListener('HordeCore:runTasks', function(e) {
     ImpCompose.tasksHandler(e.memo);
 });
 
 /* AJAX related events. */
-document.observe('HordeCore:ajaxFailure', ImpCompose.onAjaxFailure.bindAsEventListener(ImpCompose));
+document.addEventListener('HordeCore:ajaxFailure', ImpCompose.onAjaxFailure.bind(ImpCompose));
 
 /* IMP Editor events. */
-document.observe('IMP_Editor:ready', function(e) {
+document.addEventListener('IMP_Editor:ready', function(e) {
     if (e.memo.name == 'composeMessage') {
         new CKEDITOR.dom.document(
             e.memo.getThemeSpace('contents').$.down('IFRAME').contentWindow.document)
@@ -2075,10 +2075,10 @@ document.observe('IMP_Editor:ready', function(e) {
             this.keydownHandler(Event.extend(evt.data.$), true);
         }.bind(this));
     }
-}.bindAsEventListener(ImpCompose));
-document.observe('IMP_Editor:dataReady', function(e) {
+}.bind(ImpCompose));
+document.addEventListener('IMP_Editor:dataReady', function(e) {
     if (e.memo.name == 'composeMessage') {
         this.RTELoading(false);
         this.resizeMsgArea();
     }
-}.bindAsEventListener(ImpCompose));
+}.bind(ImpCompose));

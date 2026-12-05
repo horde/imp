@@ -593,7 +593,7 @@ var ImpSearch = {
     changeHandler: function(e)
     {
         var tmp,
-            elt = e.element(),
+            elt = e.target,
             val = $F(elt);
 
         switch (elt.readAttribute('id')) {
@@ -708,9 +708,11 @@ var ImpSearch = {
         HordeCore.initHandler('click');
 
         if (Prototype.Browser.IE) {
-            $$('SELECT').compact().invoke('observe', 'change', this.changeHandler.bindAsEventListener(this));
+            document.querySelectorAll('SELECT').forEach(function(s) {
+                s.addEventListener('change', this.changeHandler.bind(this));
+            }, this);
         } else {
-            document.observe('change', this.changeHandler.bindAsEventListener(this));
+            document.addEventListener('change', this.changeHandler.bind(this));
         }
 
         this.data.constants.within = $H(this.data.constants.within);
@@ -733,6 +735,6 @@ var ImpSearch = {
 
 };
 
-document.observe('dom:loaded', ImpSearch.onDomLoad.bind(ImpSearch));
-document.observe('HordeCore:click', ImpSearch.clickHandler.bindAsEventListener(ImpSearch));
-document.observe('Horde_Calendar:select', ImpSearch.calendarSelectHandler.bindAsEventListener(ImpSearch));
+document.addEventListener('DOMContentLoaded', ImpSearch.onDomLoad.bind(ImpSearch));
+document.addEventListener('HordeCore:click', ImpSearch.clickHandler.bind(ImpSearch));
+document.addEventListener('Horde_Calendar:select', ImpSearch.calendarSelectHandler.bind(ImpSearch));
