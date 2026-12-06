@@ -156,7 +156,7 @@
         </tr>
        </table>
 
-       <div id="partlist" style="display:none">
+       <div id="partlist" hidden>
         <div class="partlistAllParts"></div>
         <div class="partlistDownloadAll"></div>
         <ul></ul>

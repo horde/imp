@@ -48,18 +48,11 @@ CKEDITOR.plugins.add('pasteattachment', {
 
         function fireEventInParent(type, e)
         {
-            var evt;
-
-            try {
-                evt = new CustomEvent(type, { bubbles: true, cancelable: true });
-            } catch (ex) {
-                evt = document.createEvent('DragEvent');
-                evt.initEvent(type, true, true);
-            }
-
-            evt.memo = e.data.$;
-
-            editor.getThemeSpace('contents').$.dispatchEvent(evt);
+            editor.getThemeSpace('contents').$.dispatchEvent(new CustomEvent(type, {
+                bubbles: true,
+                cancelable: true,
+                detail: e.data.$
+            }));
         }
 
         function addImages(files, errorcheck)

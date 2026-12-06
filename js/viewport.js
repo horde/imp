@@ -72,7 +72,7 @@
  * Custom events:
  * --------------
  * Custom events are triggered on the container element. The parameters given
- * below are available through the 'memo' property of the Event object.
+ * below are available through the 'detail' property of the Event object.
  *
  * ViewPort:add
  *   Fired when a row has been added to the screen.
@@ -1207,7 +1207,7 @@ var ViewPort = Class.create({
     {
         var sp = this.split_pane;
 
-        if (e.element() != sp.currbar) {
+        if (e.target != sp.currbar) {
             return;
         }
 
@@ -1229,7 +1229,7 @@ var ViewPort = Class.create({
         var change, drag,
             sp = this.split_pane;
 
-        if (e.element() != sp.currbar) {
+        if (e.target != sp.currbar) {
             return;
         }
 
@@ -1240,7 +1240,7 @@ var ViewPort = Class.create({
             break;
 
         case 'vert':
-            drag = DragDrop.Drags.getDrag(e.element());
+            drag = DragDrop.Drags.getDrag(e.target);
             sp.vert.width = drag.lastCoord[0] - this.opts.list_container.viewportOffset()[0];
             this.onResize(true);
             change = drag.wasDragged;

@@ -4,7 +4,7 @@
  <?php echo _("Loading...") ?>
 </div>
 
-<div id="msgData" style="display:none">
+<div id="msgData" hidden>
  <div class="horde-buttonbar">
   <div class="iconImg headercloseimg closeImg" id="windowclose" title="X"></div>
   <ul>
@@ -103,7 +103,7 @@
       </tr>
 <?php endforeach; ?>
      </table>
-     <div id="partlist" style="display:none">
+     <div id="partlist" hidden>
       <div class="partlistDownloadAll"></div>
       <ul></ul>
      </div>

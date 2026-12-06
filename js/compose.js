@@ -53,7 +53,7 @@ var ImpCompose = {
     getCacheElt: function()
     {
         var r = $('redirect');
-        return (r && r.visible())
+        return (r && !r.hidden)
             ? $('composeCacheRedirect')
             : $('composeCache');
     },
@@ -118,9 +118,12 @@ var ImpCompose = {
 
         this.attachlist.reset();
         this.getCacheElt().clear();
-        $('qreply', 'sendcc', 'sendbcc').compact().invoke('hide');
+        $('qreply', 'msgData').compact().each(function(elt) {
+            elt.hidden = (elt.id == 'qreply');
+        });
+        $('sendcc', 'sendbcc').compact().invoke('hide');
         $('compose_notices').childElements().invoke('hide');
-        $('msgData', 'togglecc', 'togglebcc').compact().invoke('show');
+        $('togglecc', 'togglebcc').compact().invoke('show');
         if (this.editor_on) {
             this.toggleHtmlEditor();
         }
@@ -456,7 +459,7 @@ var ImpCompose = {
 
         this.disabled = disable;
 
-        if (redirect && redirect.visible()) {
+        if (redirect && !redirect.hidden) {
             HordeCore.loadingImg('sendingImg', 'redirect', disable);
             ImpCore.toggleButtons(redirect.select('DIV.actions A'), disable);
             redirect.setStyle({ cursor: disable ? 'wait': null });
@@ -698,7 +701,7 @@ var ImpCompose = {
     //           reply_lang, reply_recip, reply_list_id, show_editor
     fillForm: function(ob)
     {
-        if (!document.loaded || $('impLoading').visible()) {
+        if (!document.loaded || !$('impLoading').hidden) {
             this.fillForm.bind(this, ob).delay(0.1);
             return;
         }
@@ -821,7 +824,7 @@ var ImpCompose = {
     {
         var hdrs, msg, sig;
 
-        if (!$('compose').visible()) {
+        if ($('compose').hidden) {
             return;
         }
 
@@ -958,7 +961,7 @@ var ImpCompose = {
 
     resizeMsgArea: function(e)
     {
-        if (!document.loaded || $('impLoading').visible()) {
+        if (!document.loaded || !$('impLoading').hidden) {
             return;
         }
 
@@ -973,7 +976,7 @@ var ImpCompose = {
             sp = $('signatureParent'),
             qreply = $('qreply');
 
-        if (!cmp || (qreply && !qreply.visible())) {
+        if (!cmp || (qreply && qreply.hidden)) {
             return;
         }
 
@@ -1190,13 +1193,13 @@ var ImpCompose = {
     /* Click observe handler. */
     clickHandler: function(e)
     {
-        var elt = e.memo.element(), tmp;
+        var elt = e.detail.target, tmp;
 
         /* Needed because reply/forward buttons need to be of type="submit"
          * for FF to correctly size. */
         if ((elt.readAttribute('type') == 'submit') &&
             (elt.descendantOf('compose') || elt.descendantOf('redirect'))) {
-            e.memo.hordecore_stop = true;
+            e.detail.hordecore_stop = true;
             return;
         }
 
@@ -1264,7 +1267,8 @@ var ImpCompose = {
             break;
 
         case 'htmlcheckbox':
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'redirect_sendto':
@@ -1290,7 +1294,7 @@ var ImpCompose = {
             break;
 
         case 'save_sent_mail':
-            this.setSaveSentMail($F(e.element()));
+            this.setSaveSentMail($F(e.target));
             break;
 
         case 'compose_upload_add':
@@ -1301,7 +1305,7 @@ var ImpCompose = {
             break;
 
         case 'fwdattachnotice':
-            this.fadeNotice(e.element());
+            this.fadeNotice(e.target);
             ImpCore.doAction('getForwardData', this.actionParams({
                 dataonly: 1,
                 type: 'forward_body'
@@ -1309,36 +1313,40 @@ var ImpCompose = {
                 callback: this.setBodyText.bind(this)
             });
             this.fwdattach = false;
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'fwdbodynotice':
-            this.fadeNotice(e.element());
+            this.fadeNotice(e.target);
             ImpCore.doAction('getForwardData', this.actionParams({
                 dataonly: 1,
                 type: 'forward_attach'
             }));
             this.fwdattach = false;
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'identitychecknotice':
-            this.fadeNotice(e.element());
+            this.fadeNotice(e.target);
             $('identity').setValue(this.old_identity);
             this.changeIdentity();
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'replyall_revert':
         case 'replylist_revert':
-            this.fadeNotice(e.element().up('LI'));
+            this.fadeNotice(e.target.closest('LI'));
             ImpCore.doAction('getReplyData', this.actionParams({
                 headeronly: 1,
                 type: 'reply'
             }), {
                 callback: this.fillFormAddr.bind(this)
             });
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'writemsg':
@@ -1346,8 +1354,9 @@ var ImpCompose = {
                 tmp = elt.retrieve('popdown_id');
                 if (tmp && this.knl[tmp]) {
                     this.knl[tmp].knl.show();
-                    this.knl[tmp].knl.ignoreClick(e.memo);
-                    e.memo.stop();
+                    this.knl[tmp].knl.ignoreClick(e.detail);
+                    e.detail.preventDefault();
+                    e.detail.stopPropagation();
                 }
             }
             break;
@@ -1375,7 +1384,7 @@ var ImpCompose = {
         }
 
         if (this.fwdattach &&
-            (fade || e.element() == $('composeMessage'))) {
+            (fade || e.target == $('composeMessage'))) {
             this.fadeNotice('fwdattachnotice');
         }
     },
@@ -1393,7 +1402,7 @@ var ImpCompose = {
 
     contextOnClick: function(e)
     {
-        var id = e.memo.elt.identify();
+        var id = e.detail.elt.identify();
 
         switch (id) {
         case 'ctx_atcfile_delete':
@@ -1415,19 +1424,19 @@ var ImpCompose = {
 
     contextOnShow: function(e)
     {
-        var tmp = this.checkbox_context.get(e.memo);
+        var tmp = this.checkbox_context.get(e.detail);
 
         if (tmp) {
             tmp.each(function(pair) {
-                var t = $(e.memo + '_' + pair.key);
+                var t = $(e.detail + '_' + pair.key);
                 if (t) {
                     ImpCore.toggleCheck(t.down('SPAN'), ~~$F(pair.value));
                 }
             });
         }
 
-        if (e.element().up('#attach_list')) {
-            this.atc_context = e.element().up('LI');
+        if (e.target.closest('#attach_list')) {
+            this.atc_context = e.target.closest('LI');
         } else {
             delete this.atc_context;
         }
@@ -1435,9 +1444,9 @@ var ImpCompose = {
 
     onContactsUpdate: function(e)
     {
-        Object.keys(e.memo).each(function(k) {
+        Object.keys(e.detail).each(function(k) {
             var add = [];
-            e.memo[k].each(function(a) {
+            e.detail[k].each(function(a) {
                 add.push(new IMP_Autocompleter_Elt(a));
             });
             this.updateAddrField(k, add);
@@ -1447,7 +1456,7 @@ var ImpCompose = {
     tasksHandler: function(e)
     {
         var base = ImpCore.baseAvailable(),
-            t = e.tasks || {};
+            t = e.detail.tasks || {};
 
         if (t['imp:compose']) {
             this.getCacheElt().setValue(t['imp:compose'].cacheid);
@@ -1514,8 +1523,9 @@ var ImpCompose = {
             if (ImpCore.conf.URI_ABOOK) {
                 $('redirect_sendto').down('TD.label SPAN').addClassName('composeAddrbook');
             }
-            $('impLoading').hide();
-            $('composeContainer', 'redirect').invoke('show');
+            $('impLoading').hidden = true;
+            $('composeContainer').show();
+            $('redirect').hidden = false;
 
             this.doTasks();
             this.focus('redirect_to');
@@ -1589,8 +1599,11 @@ var ImpCompose = {
             });
         }
 
-        $('impLoading').hide();
-        $('composeContainer', 'compose').compact().invoke('show');
+        $('impLoading').hidden = true;
+        $('composeContainer').show();
+        if ($('compose')) {
+            $('compose').hidden = false;
+        }
 
         if (this.popup_link) {
             window.resizeBy(
@@ -1611,7 +1624,7 @@ var ImpCompose = {
 
     onAjaxFailure: function(e)
     {
-        switch (e.memo[0].request.action) {
+        switch (e.detail[0].request.action) {
         case 'redirectMessage':
         case 'saveDraft':
         case 'saveTemplate':
@@ -1815,7 +1828,7 @@ ImpCompose.classes.Attachlist = Class.create({
             }
             data = data.files;
         } else if (!Object.isArray(data)) {
-            data = data.memo;
+            data = data.detail;
         }
 
         files = $A(data);
@@ -2017,7 +2030,7 @@ ImpCompose.classes.Attachlist = Class.create({
 
     tasksHandler: function(e)
     {
-        var t = e.memo.tasks || {};
+        var t = e.tasks || {};
 
         if (t['imp:compose']) {
             this.num_limit = t['imp:compose'].atclimit;
@@ -2060,7 +2073,7 @@ document.addEventListener('ImpPassphraseDialog:success', ImpCompose.retrySubmit.
 
 /* Catch tasks. */
 document.addEventListener('HordeCore:runTasks', function(e) {
-    ImpCompose.tasksHandler(e.memo);
+    ImpCompose.tasksHandler(e.detail);
 });
 
 /* AJAX related events. */
@@ -2068,16 +2081,16 @@ document.addEventListener('HordeCore:ajaxFailure', ImpCompose.onAjaxFailure.bind
 
 /* IMP Editor events. */
 document.addEventListener('IMP_Editor:ready', function(e) {
-    if (e.memo.name == 'composeMessage') {
+    if (e.detail.name == 'composeMessage') {
         new CKEDITOR.dom.document(
-            e.memo.getThemeSpace('contents').$.down('IFRAME').contentWindow.document)
+            e.detail.getThemeSpace('contents').$.querySelector('IFRAME').contentWindow.document)
         .on('keydown', function(evt) {
-            this.keydownHandler(Event.extend(evt.data.$), true);
+            this.keydownHandler(evt.data.$, true);
         }.bind(this));
     }
 }.bind(ImpCompose));
 document.addEventListener('IMP_Editor:dataReady', function(e) {
-    if (e.memo.name == 'composeMessage') {
+    if (e.detail.name == 'composeMessage') {
         this.RTELoading(false);
         this.resizeMsgArea();
     }

@@ -1,4 +1,4 @@
-<form id="redirect" name="redirect" style="display:none">
+<form id="redirect" name="redirect" hidden>
  <?php echo $this->hiddenFieldTag('composeCache', null, ['id' => 'composeCacheRedirect']) ?>
 
  <div class="horde-buttonbar">
