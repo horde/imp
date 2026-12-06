@@ -2579,10 +2579,8 @@ class IMP_Compose implements ArrayAccess, Countable, IteratorAggregate
                 $resent_headers->addHeader('Resent-Date', date('r'));
                 $resent_headers->addHeader('Resent-From', $from_addr);
                 $resent_headers->addHeader('Resent-To', $recip['header']['to']);
-                $resent_headers->addHeader(
-                    'Resent-Message-ID',
-                    Horde_Mime_Headers_MessageId::create()
-                );
+                $resent_id_ob = Horde_Mime_Headers_MessageId::create();
+                $resent_headers->addHeader('Resent-Message-ID', $resent_id_ob);
 
                 $header_text = trim($resent_headers->toString(['encode' => 'UTF-8'])) . "\n" . trim($contents->getHeader(IMP_Contents::HEADER_TEXT));
 
@@ -2644,7 +2642,7 @@ class IMP_Compose implements ArrayAccess, Countable, IteratorAggregate
                         $injector->get('IMP_Maillog')->log(
                             new IMP_Maillog_Message($msg_id),
                             new IMP_Maillog_Log_Redirect([
-                                'msgid' => reset($resent_headers->getIdentificationOb()->ids),
+                                'msgid' => reset($resent_id_ob->getIdentificationOb()->ids),
                                 'recipients' => $recipients,
                             ])
                         );
