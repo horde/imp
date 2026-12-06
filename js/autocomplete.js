@@ -383,14 +383,14 @@ IMP_Autocompleter.prototype = {
             return;
         }
 
-        var c = this.cache[t], tmp;
+        var c = this.cache.get(t), tmp;
 
         if (c) {
             this.updateAutocomplete(t, c);
         } else if (t.length >= this.p.minChars) {
             tmp = this.p.onBeforeServerRequest(t, this.cache);
             if (tmp) {
-                this.cache[t] = tmp;
+                this.cache.set(t, tmp);
                 this.updateAutocomplete(t, tmp);
                 return;
             }
@@ -404,7 +404,7 @@ IMP_Autocompleter.prototype = {
                 Object.assign(this.p.autocompleterParams, { search: t }),
                 {
                     callback: function(r, ajax) {
-                        this.cache[t] = r.results;
+                        this.cache.set(t, r.results);
                         if (ajax.request.parameters.search == this.input.value) {
                             this.updateAutocomplete(t, r.results);
                         }

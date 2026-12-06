@@ -531,12 +531,13 @@ var ImpSearch = {
     clickHandler: function(e)
     {
         var cnames,
-            elt = e.element();
+            elt = e.target;
 
         switch (elt.readAttribute('id')) {
         case 'search_submit':
             this.submit();
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'search_reset':
@@ -545,12 +546,12 @@ var ImpSearch = {
             return;
 
         case 'search_return':
-            e.memo.hordecore_stop = true;
+            e.detail.hordecore_stop = true;
             window.parent.ImpBase.go('mbox', this.data.searchmbox);
             break;
 
         case 'search_edit_query_cancel':
-            e.memo.hordecore_stop = true;
+            e.detail.hordecore_stop = true;
             if (this.data.dynamic_view) {
                 window.parent.ImpBase.go();
             } else {
@@ -561,7 +562,8 @@ var ImpSearch = {
         case 'show_unsub':
             this.loadMailboxList(1);
             elt.remove();
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         default:
@@ -573,10 +575,12 @@ var ImpSearch = {
                 } else {
                     this.deleteMailbox(elt.up('DIV.searchId'));
                 }
-                e.memo.stop();
+                e.detail.preventDefault();
+                e.detail.stopPropagation();
             } else if (cnames.indexOf('calendarImg') !== -1) {
                 Horde_Calendar.open(elt.identify(), this.criteria[elt.up('DIV.searchId').identify()].v);
-                e.memo.stop();
+                e.detail.preventDefault();
+                e.detail.stopPropagation();
             } else if ((cnames.indexOf('closeImg') !== -1) &&
                        (elt.up('SPAN.beginDate') || elt.up('SPAN.endDate'))) {
                 this.updateDate(
@@ -584,7 +588,8 @@ var ImpSearch = {
                     elt.up('SPAN'),
                     0
                 );
-                e.memo.stop();
+                e.detail.preventDefault();
+                e.detail.stopPropagation();
             }
             break;
         }
@@ -657,9 +662,9 @@ var ImpSearch = {
     calendarSelectHandler: function(e)
     {
         this.updateDate(
-            e.findElement('DIV.searchId').identify(),
-            e.element().up('SPAN'),
-            e.memo
+            e.target.closest('DIV.searchId').identify(),
+            e.target.closest('SPAN'),
+            e.detail
         );
     },
 

@@ -1,4 +1,4 @@
-<form id="compose" name="compose" enctype="multipart/form-data" action="<?php echo $this->compose_link ?>" method="post" style="display:none">
+<form id="compose" name="compose" enctype="multipart/form-data" action="<?php echo $this->compose_link ?>" method="post" hidden>
  <?php echo $this->hiddenFieldTag('html', intval($this->rte && $this->compose_html)) ?>
  <?php echo $this->hiddenFieldTag('composeCache') ?>
  <?php echo $this->hiddenFieldTag('composeHmac') ?>

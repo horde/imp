@@ -41,7 +41,7 @@
   <td>
    <input id="advanced_show" type="button" class="horde-cancel" value="<?php echo _("Show Advanced Setup") ?>" />
  </tr>
- <tr class="imp-remote-advanced" style="display:none">
+ <tr class="imp-remote-advanced" hidden>
   <td class="horde-form-label"><?php echo _("Type") ?>:</td>
   <td>
    <select id="remote_type" name="remote_type">
@@ -51,21 +51,21 @@
   </td>
   <td class="required"><?php echo Horde_Themes_Image::tag('required.png', ['alt' => '*']) ?></td>
  </tr>
- <tr class="imp-remote-advanced" style="display:none">
+ <tr class="imp-remote-advanced" hidden>
   <td class="horde-form-label"><?php echo _("Server") ?>:</td>
   <td>
    <input id="remote_server" name="remote_server" size="30" />
   </td>
   <td class="required"><?php echo Horde_Themes_Image::tag('required.png', ['alt' => '*']) ?></td>
  </tr>
- <tr class="imp-remote-advanced" style="display:none">
+ <tr class="imp-remote-advanced" hidden>
   <td class="horde-form-label"><?php echo _("Username") ?>:</td>
   <td>
    <input id="remote_user" name="remote_user" size="30" />
   </td>
   <td class="required"><?php echo Horde_Themes_Image::tag('required.png', ['alt' => '*']) ?></td>
  </tr>
- <tr class="imp-remote-advanced" style="display:none">
+ <tr class="imp-remote-advanced" hidden>
   <td class="horde-form-label"><?php echo _("Port") ?>:</td>
   <td>
    <input id="remote_port" name="remote_port" size="10" />
@@ -76,7 +76,7 @@
 </div>
 
 <input id="autoconfig_button" type="button" class="horde-default imp-remote-autoconfig" value="<?php echo _("Next") ?>" />
-<input id="add_button" type="button" class="horde-default imp-remote-advanced" style="display:none" value="<?php echo _("Save") ?>" />
+<input id="add_button" type="button" class="horde-default imp-remote-advanced" hidden value="<?php echo _("Save") ?>" />
 <input id="cancel_button" type="button" class="horde-cancel" value="<?php echo _("Cancel") ?>" />
 <?php else: ?>
 <table class="horde-table remotemanagement">

@@ -13,19 +13,21 @@ var ImpSearchesPrefs = {
 
     clickHandler: function(e)
     {
-        var elt = e.element(),
+        var elt = e.target,
             cnames = $w(elt.className);
 
         if (cnames.indexOf('filterdelete') !== -1) {
             if (window.confirm(this.confirm_delete_filter)) {
                 this._sendData('delete', elt.up().previous('.enabled').down('INPUT').readAttribute('name'));
             }
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
         } else if (cnames.indexOf('vfolderdelete') !== -1) {
             if (window.confirm(this.confirm_delete_vfolder)) {
                 this._sendData('delete', elt.up().previous('.enabled').down('INPUT').readAttribute('name'));
             }
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
         }
     },
 

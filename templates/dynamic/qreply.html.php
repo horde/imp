@@ -1,3 +1,3 @@
-<div id="qreply" style="display:none">
+<div id="qreply" hidden>
  <?php echo $this->qreply ?>
 </div>

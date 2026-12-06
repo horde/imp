@@ -253,7 +253,8 @@ var ImpCore = {
         var df = document.createDocumentFragment(),
             p = $('partlist');
 
-        p.hide().down('UL').childElements().invoke('remove');
+        p.hidden = true;
+        p.down('UL').childElements().invoke('remove');
 
         if (!atc) {
             return;
@@ -278,7 +279,8 @@ var ImpCore = {
             ].join(' ')));
         });
 
-        p.show().down('UL').show().appendChild(df);
+        p.hidden = false;
+        p.down('UL').show().appendChild(df);
     },
 
     updateMsgLog: function(log)
@@ -405,7 +407,7 @@ var ImpCore = {
     clickHandler: function(e)
     {
         var args, cnames, text, tmp,
-            elt = e.element();
+            elt = e.target;
 
         if (!elt.match('A')) {
             return;
@@ -422,7 +424,8 @@ var ImpCore = {
                 tmp.show();
             }
             elt.up('DIV').remove();
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             return;
 
         case 'smimeVerifyMsg':
@@ -436,7 +439,7 @@ var ImpCore = {
             break;
 
         case 'unblockImageLink':
-            IMP_JS.unblockImages(e.memo);
+            IMP_JS.unblockImages(e.detail);
             return;
 
         case 'zipViewContents':
@@ -451,16 +454,17 @@ var ImpCore = {
                 args
             );
             elt.replace(text);
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             return;
         }
 
         cnames = $w(elt.className);
 
         if ((cnames.indexOf('largeaddrspan_active') !== -1) &&
-            !e.memo.element().hasClassName('horde-button')) {
-            if (e.memo.element().hasClassName('largeaddrlistlimit')) {
-                e.memo.element().hide();
+            !e.detail.target.classList.contains('horde-button')) {
+            if (e.detail.target.classList.contains('largeaddrlistlimit')) {
+                e.detail.target.hidden = true;
                 elt.up('TD').fire('ImpCore:updateAddressHeader');
             } else {
                 tmp = elt.down();
@@ -475,15 +479,16 @@ var ImpCore = {
                 height: Math.min(1000, HordeCore.conf.popup_height),
                 name: 'maillog' + new Date().getTime()
             });
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
         }
     },
 
     contextOnClick: function(e)
     {
-        var baseelt = e.element();
+        var baseelt = e.target;
 
-        switch (e.memo.elt.readAttribute('id')) {
+        switch (e.detail.elt.readAttribute('id')) {
         case 'ctx_contacts_add':
             this.doAction('addContact', {
                 addr: Object.toJSON(baseelt.retrieve('email'))
@@ -512,10 +517,10 @@ var ImpCore = {
     {
         var tmp, tmp2;
 
-        switch (e.memo) {
+        switch (e.detail) {
         case 'ctx_contacts':
-            tmp = $(e.memo).down('DIV');
-            tmp2 = e.findElement('A').retrieve('email');
+            tmp = $(e.detail).down('DIV');
+            tmp2 = e.target.closest('A').retrieve('email');
             tmp.hide().childElements().invoke('remove');
 
             if (!tmp2) {
@@ -560,15 +565,15 @@ var ImpCore = {
 
     contextOnTrigger: function(e)
     {
-        if (!this.context[e.memo]) {
+        if (!this.context[e.detail]) {
             return;
         }
 
-        var div = new Element('DIV', { className: 'context', id: e.memo }).hide();
+        var div = new Element('DIV', { className: 'context', id: e.detail }).hide();
 
-        if (!Object.isArray(this.context[e.memo])) {
-            $H(this.context[e.memo]).each(function(pair) {
-                div.insert(this._contextOnTrigger(pair, e.memo));
+        if (!Object.isArray(this.context[e.detail])) {
+            $H(this.context[e.detail]).each(function(pair) {
+                div.insert(this._contextOnTrigger(pair, e.detail));
             }, this);
         }
 

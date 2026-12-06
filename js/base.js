@@ -668,10 +668,10 @@ var ImpBase = {
 
         /* Custom ViewPort events. */
         container.addEventListener('ViewPort:add', function(e) {
-            var a = e.memo.down('.msgFromLink');
+            var a = e.detail.down('.msgFromLink');
 
             ImpCore.addContextMenu({
-                elt: e.memo,
+                elt: e.detail,
                 type: 'message'
             });
 
@@ -686,11 +686,11 @@ var ImpBase = {
                 });
             }
 
-            new Drag(e.memo, this.msgDragConfig);
+            new Drag(e.detail, this.msgDragConfig);
         }.bind(this));
 
         container.addEventListener('ViewPort:clear', function(e) {
-            var row = $(e.memo),
+            var row = $(e.detail),
                 a = row.down('.msgFromLink');
             if (a) {
                 a.fire('ImpBase:removeElt');
@@ -796,7 +796,7 @@ var ImpBase = {
             }
 
             this.toggleButtons();
-            if (e.memo.opts.right || !count) {
+            if (e.detail.opts.right || !count) {
                 this.clearPreviewPane();
             } else if ((count == 1) && ImpCore.getPref('preview')) {
                 this.loadPreview(sel.get('dataob').first());
@@ -813,7 +813,7 @@ var ImpBase = {
         }.bind(this));
 
         container.addEventListener('ViewPort:remove', function(e) {
-            e.memo.get('dataob').each(function(d) {
+            e.detail.get('dataob').each(function(d) {
                 this.preview.remove(d.VP_view, d.VP_id);
             }, this);
         }.bind(this));
@@ -834,11 +834,11 @@ var ImpBase = {
         }.bind(this));
 
         container.addEventListener('ViewPort:select', function(e) {
-            var d = e.memo.vs.get('rownum');
+            var d = e.detail.vs.get('rownum');
             if (d.size() == 1) {
                 this.viewport.setMetaData({
-                    curr_row: e.memo.vs,
-                    pivot_row: e.memo.vs
+                    curr_row: e.detail.vs,
+                    pivot_row: e.detail.vs
                 });
             }
 
@@ -847,7 +847,7 @@ var ImpBase = {
             this.toggleButtons();
 
             if (ImpCore.getPref('preview')) {
-                if (e.memo.opts.right) {
+                if (e.detail.opts.right) {
                     this.clearPreviewPane();
                     $('previewInfo').highlight({
                         duration: 2.0,
@@ -883,7 +883,7 @@ var ImpBase = {
         }.bind(this));
 
         container.addEventListener('ViewPort:splitBarChange', function(e) {
-            switch (e.memo) {
+            switch (e.detail) {
             case 'horiz':
                 ImpCore.setPref('splitbar_horiz', this.viewport.getPageSize());
                 break;
@@ -918,9 +918,9 @@ var ImpBase = {
     contextOnClick: function(e)
     {
         var tmp,
-            elt = e.memo.elt,
+            elt = e.detail.elt,
             id = elt.readAttribute('id'),
-            menu = e.memo.trigger;
+            menu = e.detail.trigger;
 
         switch (id) {
         case 'ctx_container_create':
@@ -1368,7 +1368,7 @@ var ImpBase = {
     contextOnShow: function(e)
     {
         var baseelt, elts, flags, ob, sel, tmp,
-            ctx_id = e.memo;
+            ctx_id = e.detail;
 
         switch (ctx_id) {
         case 'ctx_mbox':
@@ -1620,17 +1620,17 @@ var ImpBase = {
 
     contextOnTrigger: function(e)
     {
-        switch (e.memo) {
+        switch (e.detail) {
         case 'ctx_flag':
         case 'ctx_flagunset':
             this.flags_o.each(function(f) {
                 if (f.a) {
-                    this.contextAddFlag(f.id, f, e.memo);
+                    this.contextAddFlag(f.id, f, e.detail);
                 }
             }, this);
 
-            if (e.memo == 'ctx_flag') {
-                $(e.memo).insert(
+            if (e.detail == 'ctx_flag') {
+                $(e.detail).insert(
                     $('flag_newedit').down().clone(true)
                         .down('A').writeAttribute('id', 'ctx_flag_new')
                         .next('A').writeAttribute('id', 'ctx_flag_edit')
@@ -1642,7 +1642,7 @@ var ImpBase = {
         case 'ctx_flag_search':
             this.flags_o.each(function(f) {
                 if (f.s) {
-                    this.contextAddFlag(f.id, f, e.memo);
+                    this.contextAddFlag(f.id, f, e.detail);
                 }
             }, this);
             break;
@@ -2010,7 +2010,7 @@ var ImpBase = {
     updateAddressHeader: function(e)
     {
         ImpCore.doAction('addressHeader', {
-            header: $w(e.element().className).first(),
+            header: $w(e.target.className).first(),
             view: this.view
         }, {
             callback: this._updateAddressHeaderCallback.bind(this),
@@ -2041,7 +2041,7 @@ var ImpBase = {
 
         [ p.down('.partlistDownloadAll'), p.down('UL') ].invoke('hide');
         p.down('.partlistAllParts').show().update(r.tree);
-        p.show();
+        p.hidden = false;
     },
 
     _sendMdnCallback: function(r)
@@ -2388,12 +2388,12 @@ var ImpBase = {
     mboxDropHandler: function(e)
     {
         var dropbase, sel, uids,
-            drag = e.memo.element,
+            drag = e.detail.element,
             drag_m = this.flist.getMbox(drag),
-            drop = this.flist.getMbox(e.element());
+            drop = this.flist.getMbox(e.target);
 
         if (drag_m) {
-            dropbase = this.isDropbase(e.element());
+            dropbase = this.isDropbase(e.target);
             if (dropbase ||
                 (drop.ftype() != 'special' &&
                  !this.flist.isSubfolder(drag_m, drop))) {
@@ -2415,7 +2415,7 @@ var ImpBase = {
             }
 
             if (uids.size()) {
-                if (e.memo.dragevent.ctrlKey) {
+                if (e.detail.dragevent.ctrlKey) {
                     ImpCore.doAction('copyMessages', this.addViewportParams().merge({
                         mboxto: drop.value()
                     }), {
@@ -2507,47 +2507,47 @@ var ImpBase = {
     onDragMouseDown: function(e)
     {
         var args, tmp,
-            elt = e.element(),
+            elt = e.target,
             id = elt.identify(),
             d = DragDrop.Drags.getDrag(id);
 
         this.is_keydown = false;
 
         if (elt.hasClassName('vpRow')) {
-            args = { right: e.memo.isRightClick() };
+            args = { right: e.detail.button === 2 };
             d.selectIfNoDrag = false;
 
             // Handle selection first.
-            if (ImpCore.DMenu.operaCheck(e)) {
+            if (ImpCore.DMenu.operaCheck(e.detail)) {
                 if (!this.isSelected('domid', id)) {
                     this.msgSelect(id, { right: true });
                 }
-            } else if (!args.right && (e.memo.ctrlKey || e.memo.metaKey)) {
+            } else if (!args.right && (e.detail.ctrlKey || e.detail.metaKey)) {
                 this.msgSelect(id, $H({ ctrl: true }).merge(args).toObject());
-            } else if (e.memo.shiftKey) {
+            } else if (e.detail.shiftKey) {
                 this.msgSelect(id, $H({ shift: true }).merge(args).toObject());
             } else if (this.isSelected('domid', id)) {
                 if (!args.right) {
-                    if (e.memo.element().hasClassName('msCheck')) {
+                    if (e.detail.target.classList.contains('msCheck')) {
                         this.msgSelect(id, { ctrl: true, right: true });
                     } else {
                         d.selectIfNoDrag = true;
                     }
                 }
-            } else if (e.memo.element().hasClassName('msCheck')) {
+            } else if (e.detail.target.classList.contains('msCheck')) {
                 this.msgSelect(id, { ctrl: true, right: true });
             } else {
                 this.msgSelect(id, args);
             }
         } else if ((tmp = this.flist.getMbox(elt)) && tmp.isMbox()) {
-            d.opera = ImpCore.DMenu.operaCheck(e);
+            d.opera = ImpCore.DMenu.operaCheck(e.detail);
         }
     },
 
     onDragStart: function(e)
     {
-        if (e.element().hasClassName('horde-subnavi')) {
-            var d = e.memo;
+        if (e.target.classList.contains('horde-subnavi')) {
+            var d = e.detail;
             if (!d.opera && !d.wasDragged) {
                 $('folderopts_link').up().hide();
                 this.dropbase().show();
@@ -2557,7 +2557,7 @@ var ImpBase = {
 
     onDragEnd: function(e)
     {
-        var elt = e.element(),
+        var elt = e.target,
             id = elt.identify(),
             d = DragDrop.Drags.getDrag(id);
 
@@ -2575,13 +2575,13 @@ var ImpBase = {
     onDragMouseUp: function(e)
     {
         var d,
-            elt = e.element(),
+            elt = e.target,
             id = elt.identify();
 
         if (elt.hasClassName('vpRow')) {
             d = DragDrop.Drags.getDrag(id);
             if (d.selectIfNoDrag) {
-                this.msgSelect(id, { right: e.memo.isRightClick() });
+                this.msgSelect(id, { right: e.detail.button === 2 });
             }
         }
     },
@@ -2865,7 +2865,7 @@ var ImpBase = {
 
     dblclickHandler: function(e)
     {
-        var elt = e.element(),
+        var elt = e.target,
             tmp;
 
         this.is_keydown = false;
@@ -2873,7 +2873,8 @@ var ImpBase = {
         if (elt.getAttribute('id') == 'horde-slideleft') {
             ImpCore.setPref('splitbar_side', null);
             this.setSidebarWidth();
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
         } else if (elt.hasClassName('vpRow')) {
             tmp = this.viewport.createSelection('domid', elt.identify());
 
@@ -2890,49 +2891,54 @@ var ImpBase = {
             } else {
                 this.msgWindow(tmp.get('dataob').first());
             }
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
         }
     },
 
     clickHandler: function(e)
     {
         var cnames, tmp,
-            elt = e.element(),
+            elt = e.target,
             id = elt.readAttribute('id');
 
-        if (ImpCore.DMenu.operaCheck(e.memo)) {
+        if (ImpCore.DMenu.operaCheck(e.detail)) {
             return;
         }
 
         switch (id) {
         case 'imp-normalmboxes':
         case 'imp-specialmboxes':
-            this._handleMboxMouseClick(e.memo);
+            this._handleMboxMouseClick(e.detail);
             break;
 
         case 'appportal':
         case 'hometab':
         case 'logolink':
             this.go('portal');
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'button_compose':
         case 'composelink':
             ImpCore.compose('new');
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'search_refresh':
             this.searchbarTimeReset(true);
             this.poll(true);
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'checkmaillink':
         case 'viewport_error_refresh':
             this.poll(false);
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'search_edit':
@@ -2941,18 +2947,21 @@ var ImpBase = {
                 edit_query: 1,
                 mailbox: this.view
             });
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'appprefs':
             this.go('prefs');
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'applogout':
             elt.down('A').update('[' + ImpCore.text.onlogout + ']');
             HordeCore.logout();
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'button_forward':
@@ -2965,47 +2974,54 @@ var ImpBase = {
 
         case 'button_resume':
             this.composeMailbox('resume');
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'button_template':
             if (this.viewport.getSelection().size()) {
                 this.composeMailbox('template');
             }
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'button_innocent':
             this.reportSpam(false);
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'button_spam':
             this.reportSpam(true);
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'button_delete':
             this.deleteMsg();
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'msglistHeaderHoriz':
-            tmp = e.memo.findElement('DIV');
+            tmp = e.detail.target.closest('DIV');
             if (tmp.hasClassName('msCheckAll')) {
                 this.selectAll();
-            } else if (!e.memo.element().hasClassName('horde-popdown')) {
+            } else if (!e.detail.target.classList.contains('horde-popdown')) {
                 this.sort(tmp.retrieve('sortby'));
             }
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'msglistHeaderVert':
-            tmp = e.memo.element();
+            tmp = e.detail.target;
             if (tmp.hasClassName('msCheckAll')) {
                 this.selectAll();
             }
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'th_expand':
@@ -3018,7 +3034,8 @@ var ImpBase = {
             this.msgWindow(this.viewport.getSelection(this.preview.mbox).search({
                 VP_id: { equal: [ this.preview.uid ] }
             }).get('dataob').first());
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'ctx_preview_save':
@@ -3071,7 +3088,8 @@ var ImpBase = {
                 // If search fails, send to INBOX
                 this.go('mbox', this.INBOX);
             }
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         case 'send_mdn_link':
@@ -3079,7 +3097,8 @@ var ImpBase = {
                 callback: this._sendMdnCallback.bind(this),
                 uids: this.preview.vpSelection()
             });
-            e.memo.stop();
+            e.detail.preventDefault();
+            e.detail.stopPropagation();
             break;
 
         default:
@@ -3097,7 +3116,8 @@ var ImpBase = {
                         onload: IMP_JS.printWindow
                     }
                 );
-                e.memo.stop();
+                e.detail.preventDefault();
+                e.detail.stopPropagation();
             } else if (cnames.indexOf('stripAtc') !== -1) {
                 if (window.confirm(ImpCore.text.strip_warn)) {
                     ImpCore.doAction('stripAttachment', this.addViewportParams().merge({
@@ -3114,7 +3134,8 @@ var ImpBase = {
                         uids: this.preview.vpSelection()
                     });
                 }
-                e.memo.stop();
+                e.detail.preventDefault();
+                e.detail.stopPropagation();
             } else if (cnames.indexOf('flagcolorpicker') !== -1) {
                 tmp = elt.previous('INPUT');
                 this.colorpicker = new ColorPicker({
@@ -3127,7 +3148,8 @@ var ImpBase = {
                         [ tmp, 'background' ]
                     ]
                 });
-                e.memo.stop();
+                e.detail.preventDefault();
+                e.detail.stopPropagation();
             } else if (cnames.indexOf('imp-sidebar-remote') !== -1) {
                 elt = this.flist.getMbox(elt);
                 this.dialogDisplay({
@@ -3162,7 +3184,8 @@ var ImpBase = {
                     }.bind(this),
                     text: ImpCore.text.remote_password.sub('%s', elt.fullMboxDisplay())
                 });
-                e.memo.stop();
+                e.detail.preventDefault();
+                e.detail.stopPropagation();
             }
             break;
         }
@@ -3170,17 +3193,17 @@ var ImpBase = {
 
     loadingStartHandler: function(e)
     {
-        this.loadingImg(e.memo, true);
+        this.loadingImg(e.detail, true);
     },
 
     loadingEndHandler: function(e)
     {
-        this.loadingImg(e.memo, false);
+        this.loadingImg(e.detail, false);
     },
 
     dialogClickHandler: function(e)
     {
-        e.element().retrieve('onSuccess')();
+        e.target.retrieve('onSuccess')();
     },
 
     dialogCloseHandler: function()
@@ -3193,7 +3216,7 @@ var ImpBase = {
 
     removeEltHandler: function(e)
     {
-        var id = e.element().readAttribute('id');
+        var id = e.target.getAttribute('id');
 
         if (id) {
             [ DragDrop.Drags.getDrag(id), DragDrop.Drops.getDrop(id) ].compact().invoke('destroy');
@@ -3483,7 +3506,7 @@ var ImpBase = {
             return;
         }
 
-        if ((mbox.expand() !== null) && (e.element() == mbox.iconElement())) {
+        if ((mbox.expand() !== null) && (e.target == mbox.iconElement())) {
             this._toggleSubFolder(mbox.element(), 'tog');
         } else {
             switch (mbox.ftype()) {
@@ -3493,13 +3516,15 @@ var ImpBase = {
             case 'remoteauth':
             case 'scontainer':
             case 'vcontainer':
-                e.stop();
+                e.preventDefault();
+                e.stopPropagation();
                 break;
 
             case 'mbox':
             case 'special':
             case 'vfolder':
-                e.stop();
+                e.preventDefault();
+                e.stopPropagation();
                 if (mbox.value() != this.view ||
                     !$('impbase_folder').visible()) {
                     this.go('mbox', mbox.value());
@@ -3664,15 +3689,15 @@ var ImpBase = {
 
     createMboxHandler: function(e)
     {
-        var ftype = e.memo.ftype();
+        var ftype = e.detail.ftype();
 
         // Make the new mailbox a drop target.
-        if (!e.memo.virtual()) {
-            new Drop(e.memo.element(), this.mboxDropConfig);
+        if (!e.detail.virtual()) {
+            new Drop(e.detail.element(), this.mboxDropConfig);
         }
 
-        if (ImpCore.conf.subscribe && e.memo.unsubscribed()) {
-            e.memo.element().addClassName('imp-sidebar-unsubmbox');
+        if (ImpCore.conf.subscribe && e.detail.unsubscribed()) {
+            e.detail.element().addClassName('imp-sidebar-unsubmbox');
         }
 
         switch (ftype) {
@@ -3684,7 +3709,7 @@ var ImpBase = {
 
         case 'container':
         case 'mbox':
-            new Drag(e.memo.element(), this.mboxDragConfig);
+            new Drag(e.detail.element(), this.mboxDragConfig);
             break;
 
         case 'remote':
@@ -3697,14 +3722,14 @@ var ImpBase = {
             break;
 
         case 'vfolder':
-            if (e.memo.virtual()) {
+            if (e.detail.virtual()) {
                 ftype = 'noactions';
             }
             break;
         }
 
         ImpCore.addContextMenu({
-            elt: e.memo.element(),
+            elt: e.detail.element(),
             type: ftype
         });
     },
@@ -3977,7 +4002,7 @@ var ImpBase = {
         });
 
         /* Show page now. */
-        $('impLoading').hide();
+        $('impLoading').hidden = true;
         $('horde-page').show();
         this.setSidebarWidth();
 
@@ -4102,7 +4127,7 @@ var ImpBase = {
 
     _onResize: function()
     {
-        if (!$('impLoading').visible()) {
+        if ($('impLoading').hidden) {
             this._sizeFolderlist();
             this.splitbar.setStyle({
                 height: document.viewport.getHeight() + 'px'
@@ -4123,8 +4148,8 @@ var ImpBase = {
 
     onAjaxFailure: function(r)
     {
-        if (r.memo[0].request) {
-            switch (r.memo[0].request.action) {
+        if (r.detail[0].request) {
+            switch (r.detail[0].request.action) {
             case 'createMailboxPrepare':
             case 'deleteMailboxPrepare':
             case 'emptyMailboxPrepare':
@@ -4166,8 +4191,8 @@ var IMP_Flist = Class.create({
             }
         } else if (Object.isFunction(id.value)) {
             return id;
-        } else if (Object.isFunction(id.findElement)) {
-            return this.getMbox(id.findElement('DIV.horde-subnavi'));
+        } else if (id instanceof Event) {
+            return this.getMbox($(id.target.closest('DIV.horde-subnavi')));
         }
 
         return null;
@@ -4716,7 +4741,7 @@ document.addEventListener('HordeDialog:close', ImpBase.dialogCloseHandler.bind(I
 document.addEventListener('HordeCore:ajaxException', ImpBase.onAjaxException.bind(ImpBase));
 document.addEventListener('HordeCore:ajaxFailure', ImpBase.onAjaxFailure.bind(ImpBase));
 document.addEventListener('HordeCore:runTasks', function(e) {
-    ImpBase.tasksHandler(e.memo);
+    ImpBase.tasksHandler(e.detail);
 });
 
 /* Click handlers. */
@@ -4745,12 +4770,12 @@ document.addEventListener('ImpCore:updateAddressHeader', ImpBase.updateAddressHe
 /* Folder list element handlers. */
 document.addEventListener('IMP_Flist_Mbox:create', ImpBase.createMboxHandler.bind(ImpBase));
 document.addEventListener('IMP_Flist_Mbox:delete', function(e) {
-    e.memo.element().fire('ImpBase:removeElt');
+    e.detail.element().fire('ImpBase:removeElt');
 });
 
 /* HTML IFRAME handlers. */
 document.addEventListener('IMP_JS:htmliframe_keydown', function(e) {
-    ImpBase.keydownHandler(e.memo);
+    ImpBase.keydownHandler(e.detail);
 });
 
 /* Define reloadMessage() method for this page. */

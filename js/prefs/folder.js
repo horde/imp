@@ -35,9 +35,9 @@ var ImpFolderPrefs = {
 
     changeIdentity: function(e)
     {
-        switch (e.memo.pref) {
+        switch (e.detail.pref) {
         case 'sentmailselect':
-            $('sent_mail').setValue(this.sentmail[e.memo.i]);
+            $('sent_mail').setValue(this.sentmail[e.detail.i]);
             if (this.origtext) {
                 $('sent_mail_new').remove();
                 $('sent_mail').down('.flistCreate').update(this.origtext);
