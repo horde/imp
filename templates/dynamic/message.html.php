@@ -80,19 +80,19 @@
        </td>
       </tr>
 <?php endif; ?>
-      <tr id="msgHeaderFrom" style="display:none">
+      <tr id="msgHeaderFrom" hidden>
        <td class="label"><?php echo _("From") ?>:</td>
        <td class="allowTextSelection"></td>
       </tr>
-      <tr id="msgHeaderTo" style="display:none">
+      <tr id="msgHeaderTo" hidden>
        <td class="label"><?php echo _("To") ?>:</td>
        <td class="allowTextSelection"></td>
       </tr>
-      <tr id="msgHeaderCc" style="display:none">
+      <tr id="msgHeaderCc" hidden>
        <td class="label"><?php echo _("Cc") ?>:</td>
        <td class="allowTextSelection"></td>
       </tr>
-      <tr id="msgHeaderBcc" style="display:none">
+      <tr id="msgHeaderBcc" hidden>
        <td class="label"><?php echo _("Bcc") ?>:</td>
        <td class="allowTextSelection"></td>
       </tr>
