@@ -64,22 +64,28 @@ class IMP_Mime_Viewer_Enriched extends Horde_Mime_Viewer_Enriched
     {
         // Highlight quoted parts of an email.
         if ($GLOBALS['prefs']->getValue('highlight_text')) {
-            $text = implode("\n", preg_replace('|^(\s*&gt;.+)$|', '<span class="quoted1">\1</span>', explode("\n", $text)));
+            $text = implode("\n", preg_replace('|^((?:<p class="fixed">)?)(\s*&gt;.+?)((?:<br />)?(?:</p>)?)$|', '\1<span class="quoted1">\2</span>\3', explode("\n", $text)));
             $indent = 1;
             while (preg_match('|&gt;(\s?&gt;){' . $indent . '}|', $text)) {
-                $text = implode("\n", preg_replace('|^<span class="quoted' . ((($indent - 1) % 5) + 1) . '">(\s*&gt;(\s?&gt;){' . $indent . '}.+)$|', '<span class="quoted' . (($indent % 5) + 1) . '">\1', explode("\n", $text)));
+                $text = implode("\n", preg_replace('|^((?:<p class="fixed">)?)<span class="quoted' . ((($indent - 1) % 5) + 1) . '">(\s*&gt;(\s?&gt;){' . $indent . '}.+)$|', '\1<span class="quoted' . (($indent % 5) + 1) . '">\2', explode("\n", $text)));
                 ++$indent;
             }
         }
 
         // Dim signatures.
         if ($GLOBALS['prefs']->getValue('dim_signature')) {
-            $parts = preg_split('|(\n--\s*\n)|', $text, 2, PREG_SPLIT_DELIM_CAPTURE);
+            $parts = preg_split('|(\n--\s*(?:<br />)?\n)|', $text, 2, PREG_SPLIT_DELIM_CAPTURE);
             $text = array_shift($parts);
             if (count($parts)) {
+                // Keep the closing paragraph outside of the signature span.
+                $close = '';
+                if (substr($parts[1], -4) === '</p>') {
+                    $parts[1] = substr($parts[1], 0, -4);
+                    $close = '</p>';
+                }
                 $text .= '<span class="signature">' . $parts[0]
                     . preg_replace('|class="[^"]+"|', 'class="signature-fixed"', $parts[1])
-                    . '</span>';
+                    . '</span>' . $close;
             }
         }
 
