@@ -161,7 +161,7 @@
     <ul id="attach_list" style="display:none"></ul>
    </div>
 
-   <div id="atcdrop" style="display:none">
+   <div id="atcdrop" hidden>
     <?php echo _("Drop file(s) here to attach.") ?>
    </div>
 <?php endif; ?>
