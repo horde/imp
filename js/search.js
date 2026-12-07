@@ -661,9 +661,12 @@ var ImpSearch = {
 
     calendarSelectHandler: function(e)
     {
+        // The select event is fired on SPAN.calendarImg. up('SPAN')
+        // started at the parent and reached beginDate/endDate.
+        // closest('SPAN') would return the icon itself.
         this.updateDate(
-            e.target.closest('DIV.searchId').identify(),
-            e.target.closest('SPAN'),
+            $(e.target.closest('DIV.searchId')).identify(),
+            $(e.target.parentNode.closest('SPAN')),
             e.detail
         );
     },

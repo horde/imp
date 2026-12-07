@@ -1195,6 +1195,13 @@ var ImpCompose = {
     {
         var elt = e.detail.target, tmp;
 
+        // detail is the original mouse event. Its target is a text node
+        // when the click lands on a button label. element() promoted that.
+        if (elt && elt.nodeType == Node.TEXT_NODE) {
+            elt = elt.parentNode;
+        }
+        elt = $(elt);
+
         /* Needed because reply/forward buttons need to be of type="submit"
          * for FF to correctly size. */
         if ((elt.readAttribute('type') == 'submit') &&
@@ -1456,7 +1463,7 @@ var ImpCompose = {
     tasksHandler: function(e)
     {
         var base = ImpCore.baseAvailable(),
-            t = e.detail.tasks || {};
+            t = e.tasks || {};
 
         if (t['imp:compose']) {
             this.getCacheElt().setValue(t['imp:compose'].cacheid);
@@ -2030,7 +2037,7 @@ ImpCompose.classes.Attachlist = Class.create({
 
     tasksHandler: function(e)
     {
-        var t = e.tasks || {};
+        var t = (e.detail && e.detail.tasks) || {};
 
         if (t['imp:compose']) {
             this.num_limit = t['imp:compose'].atclimit;
