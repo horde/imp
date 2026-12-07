@@ -461,10 +461,17 @@ var ImpCore = {
 
         cnames = $w(elt.className);
 
+        // detail is the original mouse event. Address text is a text node.
+        tmp = e.detail.target;
+        if (tmp && tmp.nodeType == Node.TEXT_NODE) {
+            tmp = tmp.parentNode;
+        }
+
         if ((cnames.indexOf('largeaddrspan_active') !== -1) &&
-            !e.detail.target.classList.contains('horde-button')) {
-            if (e.detail.target.classList.contains('largeaddrlistlimit')) {
-                e.detail.target.hidden = true;
+            tmp &&
+            !tmp.classList.contains('horde-button')) {
+            if (tmp.classList.contains('largeaddrlistlimit')) {
+                tmp.hidden = true;
                 elt.up('TD').fire('ImpCore:updateAddressHeader');
             } else {
                 tmp = elt.down();

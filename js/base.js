@@ -2506,12 +2506,19 @@ var ImpBase = {
 
     onDragMouseDown: function(e)
     {
-        var args, tmp,
+        var args, clicked, tmp,
             elt = e.target,
             id = elt.identify(),
             d = DragDrop.Drags.getDrag(id);
 
         this.is_keydown = false;
+
+        // detail is a clone of the mousedown event. Subject and sender
+        // text is a text node; element() promoted it before class checks.
+        clicked = e.detail.target;
+        if (clicked && clicked.nodeType == Node.TEXT_NODE) {
+            clicked = clicked.parentNode;
+        }
 
         if (elt.hasClassName('vpRow')) {
             args = { right: e.detail.button === 2 };
@@ -2528,13 +2535,13 @@ var ImpBase = {
                 this.msgSelect(id, $H({ shift: true }).merge(args).toObject());
             } else if (this.isSelected('domid', id)) {
                 if (!args.right) {
-                    if (e.detail.target.classList.contains('msCheck')) {
+                    if (clicked && clicked.classList.contains('msCheck')) {
                         this.msgSelect(id, { ctrl: true, right: true });
                     } else {
                         d.selectIfNoDrag = true;
                     }
                 }
-            } else if (e.detail.target.classList.contains('msCheck')) {
+            } else if (clicked && clicked.classList.contains('msCheck')) {
                 this.msgSelect(id, { ctrl: true, right: true });
             } else {
                 this.msgSelect(id, args);
@@ -4192,7 +4199,12 @@ var IMP_Flist = Class.create({
         } else if (Object.isFunction(id.value)) {
             return id;
         } else if (id instanceof Event) {
-            return this.getMbox($(id.target.closest('DIV.horde-subnavi')));
+            ob = id.target;
+            if (ob && ob.nodeType == Node.TEXT_NODE) {
+                ob = ob.parentNode;
+            }
+            ob = ob && ob.closest('DIV.horde-subnavi');
+            return ob ? this.getMbox($(ob)) : null;
         }
 
         return null;
