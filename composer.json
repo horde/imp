@@ -25,7 +25,7 @@
         "webmail",
         "imap"
     ],
-    "time": "2026-12-04",
+    "time": "2026-12-07",
     "repositories": [],
     "require": {
         "horde/horde-installer-plugin": "dev-FRAMEWORK_6_0 || ^3 || ^2",
@@ -51,7 +51,7 @@
         "horde/mail": "^3 || dev-FRAMEWORK_6_0",
         "horde/mail_autoconfig": "^2 || dev-FRAMEWORK_6_0",
         "horde/mime": "^3 || dev-FRAMEWORK_6_0",
-        "horde/mime_viewer": "^3 || dev-FRAMEWORK_6_0",
+        "horde/mime_viewer": "^3.0.2 || dev-FRAMEWORK_6_0",
         "horde/nls": "^3 || dev-FRAMEWORK_6_0",
         "horde/notification": "^3 || dev-FRAMEWORK_6_0",
         "horde/pack": "^2 || dev-FRAMEWORK_6_0",

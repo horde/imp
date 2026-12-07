@@ -1,4 +1,17 @@
 ---
+7.2.3:
+  api: 7.2.3
+  state:
+    release: stable
+    api: stable
+  date: 2026-12-07
+  license:
+    identifier: GPL-2.0-only
+    uri: https://spdx.org/licenses/GPL-2.0-only.html
+  notes: |-
+    fix: Don't swallow random signature lines in mime_viewer adapter
+    Merge pull request #140 from horde/fix/redirect-resent-message-id-6_0
+    fix(imp): stop fatal error after redirecting a message
 7.2.2:
   api: 7.2.2
   state:

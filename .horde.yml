@@ -28,10 +28,10 @@ authors:
     active: false
     role: lead
 version:
-  release: 7.2.2
+  release: 7.2.3
   api: 7.0.0alpha1
 state:
-  release: ''
+  release: stable
   api: alpha
 license:
   identifier: GPL-2.0-only
@@ -61,7 +61,7 @@ dependencies:
       horde/mail: ^3
       horde/mail_autoconfig: ^2
       horde/mime: ^3
-      horde/mime_viewer: ^3
+      horde/mime_viewer: ^3.0.2
       horde/nls: ^3
       horde/notification: ^3
       horde/pack: ^2
