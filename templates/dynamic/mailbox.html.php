@@ -214,12 +214,12 @@
  </div>
 </div>
 
-<?php if ($this->picker_img): ?>
+<?php if ($this->show_flag_colorpicker): ?>
 <div id="flagnew_redbox" style="display:none">
  <div>
   <input name="flagname" />
   <input name="flagcolor" size="5" />
-  <a class="flagcolorpicker" href="#"><?php echo $this->picker_img ?></a>
+  <input type="color" class="flagcolorpicker" value="#ffffff" />
  </div>
 </div>
 <?php endif; ?>

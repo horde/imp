@@ -42,7 +42,6 @@ class IMP_Prefs_Special_Flag implements Horde_Core_Prefs_Ui_Special
 
         if (!$ui->nobuttons) {
             $page_output->addScriptFile('hordecore.js', 'horde');
-            $page_output->addScriptFile('colorpicker.js', 'horde');
             $page_output->addScriptFile('prefs/flag.js');
         }
 
@@ -61,9 +60,6 @@ class IMP_Prefs_Special_Flag implements Horde_Core_Prefs_Ui_Special
         $view->addHelper('Tag');
 
         $view->locked = $prefs->isLocked('msgflags');
-        $view->picker_img = Horde_Themes_Image::tag('colorpicker.png', [
-            'alt' => _('Color Picker'),
-        ]);
 
         $out = [];
         $flaglist = $injector->getInstance('IMP_Flags')->getList();

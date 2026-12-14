@@ -30,7 +30,7 @@
    <td>
 <?php if (!$this->locked): ?>
     <?php echo $this->textFieldTag($v['colorid'], $v['color'], ['size' => 5, 'style' => $v['colorstyle']]) ?>
-    <a class="flagcolorpicker" href="#"><?php echo $this->picker_img ?></a>
+    <input type="color" class="flagcolorpicker" value="<?php echo htmlspecialchars(preg_match('/^#[0-9a-f]{6}$/i', $v['color']) ? $v['color'] : '#ffffff') ?>" />
 <?php if (isset($v['user'])): ?>
     <a class="flagdelete" href="#"><span class="iconImg deleteImg"></span></a>
 <?php endif; ?>
