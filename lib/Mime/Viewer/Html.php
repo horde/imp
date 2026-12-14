@@ -476,6 +476,7 @@ class IMP_Mime_Viewer_Html extends Horde_Mime_Viewer_Html
 
             case 'style':
                 switch (Horde_String::lower($node->getAttribute('type'))) {
+                    case '':
                     case 'text/css':
                         $this->_imptmp['style'][] = str_replace(
                             ['<!--', '-->'],
