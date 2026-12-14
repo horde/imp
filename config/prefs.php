@@ -1,5 +1,6 @@
 <?php
 
+use Horde\Imp\ImpConfig;
 use Horde\Util\Util;
 
 /**
@@ -578,7 +579,8 @@ $_prefs['delete_attachments_monthly_keep'] = [
     'desc' => _("Delete linked attachments after this many months (0 to never delete):"),
     'help' => 'prefs-delete_attachments_monthly_keep',
     'suppress' => function () {
-        return empty($GLOBALS['conf']['compose']['link_attachments']);
+        $config = $GLOBALS['injector']->get(ImpConfig::class);
+        return empty($config->get('compose.link_attachments'));
     },
 ];
 
