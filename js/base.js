@@ -8,7 +8,6 @@
 
 var ImpBase = {
 
-    // colorpicker,
     flags: {},
     flags_o: [],
     // flist,
@@ -3143,20 +3142,6 @@ var ImpBase = {
                 }
                 e.detail.preventDefault();
                 e.detail.stopPropagation();
-            } else if (cnames.indexOf('flagcolorpicker') !== -1) {
-                tmp = elt.previous('INPUT');
-                this.colorpicker = new ColorPicker({
-                    color: $F(tmp) || '#fff',
-                    draggable: true,
-                    offsetParent: elt,
-                    resizable: true,
-                    update: [
-                        [ tmp, 'value' ],
-                        [ tmp, 'background' ]
-                    ]
-                });
-                e.detail.preventDefault();
-                e.detail.stopPropagation();
             } else if (cnames.indexOf('imp-sidebar-remote') !== -1) {
                 elt = this.flist.getMbox(elt);
                 this.dialogDisplay({
@@ -3213,12 +3198,25 @@ var ImpBase = {
         e.target.retrieve('onSuccess')();
     },
 
-    dialogCloseHandler: function()
+    /**
+     */
+    colorpickerHandler: function(e)
     {
-        if (this.colorpicker) {
-            this.colorpicker.hide();
+        var elt = e.target,
+            target;
+
+        if (!elt.matches('input.flagcolorpicker')) {
+            return;
         }
-        delete this.colorpicker;
+
+        target = elt.previousElementSibling;
+        if (target) {
+            target.value = elt.value;
+            target.style.background = elt.value;
+            if (e.type === 'change') {
+                target.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
     },
 
     removeEltHandler: function(e)
@@ -4747,7 +4745,8 @@ document.addEventListener('DragDrop2:mouseup', ImpBase.onDragMouseUp.bind(ImpBas
 
 /* HordeDialog listener. */
 document.addEventListener('HordeDialog:onClick', ImpBase.dialogClickHandler.bind(ImpBase));
-document.addEventListener('HordeDialog:close', ImpBase.dialogCloseHandler.bind(ImpBase));
+document.addEventListener('input', ImpBase.colorpickerHandler.bind(ImpBase));
+document.addEventListener('change', ImpBase.colorpickerHandler.bind(ImpBase));
 
 /* AJAX related events. */
 document.addEventListener('HordeCore:ajaxException', ImpBase.onAjaxException.bind(ImpBase));

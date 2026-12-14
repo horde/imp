@@ -101,10 +101,8 @@ div.vpRowSelected .msCheck {
     vertical-align: middle;
     width: 16px;
 }
-.flagcolorpicker img {
-    height: 16px;
+input.flagcolorpicker {
     vertical-align: middle;
-    width: 16px;
 }
 
 /* Fix font for message body */

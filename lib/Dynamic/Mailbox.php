@@ -49,8 +49,7 @@ class IMP_Dynamic_Mailbox extends IMP_Dynamic_Base
         $imp_imap = $injector->getInstance('IMP_Factory_Imap')->create();
 
         if ($imp_imap->access(IMP_Imap::ACCESS_FLAGS)) {
-            $page_output->addScriptFile('colorpicker.js', 'horde');
-            $this->view->picker_img = Horde_Themes_Image::tag('colorpicker.png', ['alt' => _('Color Picker')]);
+            $this->view->show_flag_colorpicker = true;
         }
 
         if ($imp_imap->access(IMP_Imap::ACCESS_REMOTE)) {

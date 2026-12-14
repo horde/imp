@@ -27,14 +27,28 @@ var ImpFlagPrefs = {
 
     changeHandler: function(e, elt)
     {
-        if (elt.id.startsWith('bg_')) {
+        var elt2;
+
+        if (elt.classList.contains('flagcolorpicker')) {
+            elt2 = elt.previousElementSibling;
+            if (elt2) {
+                elt2.value = elt.value;
+                elt2.style.background = elt.value;
+                if (e.type === 'change') {
+                    elt2.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+        } else if (elt.id.startsWith('bg_')) {
             elt.style.background = elt.value;
+            if (elt.nextElementSibling && elt.nextElementSibling.classList.contains('flagcolorpicker') && /^#[0-9a-f]{6}$/i.test(elt.value)) {
+                elt.nextElementSibling.value = elt.value;
+            }
         }
     },
 
     clickHandler: function(e)
     {
-        var cnames, elt2,
+        var cnames,
             elt = e.detail.target;
 
         if (elt.id == 'new_button') {
@@ -42,21 +56,7 @@ var ImpFlagPrefs = {
         } else {
             cnames = elt.className.split(/\s+/);
 
-            if (cnames.indexOf('flagcolorpicker') !== -1) {
-                elt2 = elt.previousElementSibling;
-                new ColorPicker({
-                    color: elt2.value,
-                    draggable: true,
-                    offsetParent: elt,
-                    resizable: true,
-                    update: [
-                        [ elt2, 'value' ],
-                        [ elt2, 'background' ]
-                    ]
-                });
-                e.detail.preventDefault();
-                e.detail.stopPropagation();
-            } else if (cnames.indexOf('flagdelete') !== -1) {
+            if (cnames.indexOf('flagdelete') !== -1) {
                 if (window.confirm(this.confirm_delete)) {
                     this._sendData('delete', elt.previousElementSibling.id);
                 }
@@ -89,6 +89,11 @@ document.addEventListener('DOMContentLoaded', ImpFlagPrefs.onDomLoad.bind(ImpFla
 document.addEventListener('HordeCore:click', ImpFlagPrefs.clickHandler.bind(ImpFlagPrefs));
 document.addEventListener('change', function(e) {
     if (e.target.matches('INPUT')) {
+        ImpFlagPrefs.changeHandler(e, e.target);
+    }
+});
+document.addEventListener('input', function(e) {
+    if (e.target.matches('INPUT.flagcolorpicker')) {
         ImpFlagPrefs.changeHandler(e, e.target);
     }
 });
