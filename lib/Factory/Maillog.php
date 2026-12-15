@@ -1,5 +1,6 @@
 <?php
 
+use Horde\Imp\ImpConfig;
 use Horde\Injector\Injector;
 
 /**
@@ -32,14 +33,14 @@ class IMP_Factory_Maillog extends Horde_Core_Factory_Injector
      */
     public function create(Horde_Injector|Injector $injector)
     {
-        global $conf, $injector, $registry;
+        global $registry;
 
         $storage = [
             new IMP_Maillog_Storage_Mdnsent(),
         ];
 
-        $driver = $conf['maillog']['driver']
-            ?? 'none';
+        $config = $injector->get(ImpConfig::class);
+        $driver = $config->get('maillog.driver', 'none');
 
         switch ($driver) {
             case 'history':
