@@ -68,6 +68,8 @@ class IMP_Ajax_Application extends Horde_Core_Ajax_Application
     {
         global $injector, $registry;
 
+        $registry->setTimeZone();
+
         $this->federated = $injector->get(AppAuthMode::class)->isFederated();
 
         $this->queue = $injector->getInstance('IMP_Ajax_Queue');
