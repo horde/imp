@@ -1,12 +1,14 @@
-<phpunit bootstrap="test/Imp/bootstrap.php" colors="true">
-  <filter>
-    <whitelist>
-      <directory suffix=".php">lib</directory>
-    </whitelist>
-  </filter>
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.4/phpunit.xsd" bootstrap="vendor/autoload.php" cacheDirectory=".phpunit.cache" executionOrder="defects" requireCoverageMetadata="false" beStrictAboutOutputDuringTests="true" displayDetailsOnTestsThatTriggerDeprecations="true" displayDetailsOnTestsThatTriggerErrors="true" displayDetailsOnTestsThatTriggerNotices="true" displayDetailsOnTestsThatTriggerWarnings="true" failOnDeprecation="true" failOnNotice="true" failOnRisky="true" failOnWarning="true" colors="true" resolveDependencies="true">
   <testsuites>
-    <testsuite>
-      <directory>test</directory>
+    <testsuite name="unit">
+      <directory>test/Unit</directory>
     </testsuite>
   </testsuites>
+  <source>
+    <include>
+      <directory suffix=".php">lib</directory>
+      <directory suffix=".php">src</directory>
+    </include>
+  </source>
 </phpunit>
