@@ -72,7 +72,7 @@
  * Custom events:
  * --------------
  * Custom events are triggered on the container element. The parameters given
- * below are available through the 'memo' property of the Event object.
+ * below are available through the 'detail' property of the Event object.
  *
  * ViewPort:add
  *   Fired when a row has been added to the screen.
@@ -276,10 +276,10 @@ var ViewPort = Class.create({
         // Init empty string now.
         this.empty_msg = new Element('SPAN', { className: 'vpEmpty' });
 
-        Event.observe(window, 'resize', this.onResize.bind(this));
-        document.observe('DragDrop2:start', this._onDragStart.bindAsEventListener(this));
-        document.observe('DragDrop2:end', this._onDragEnd.bindAsEventListener(this));
-        document.observe('dblclick', this._onDragDblClick.bindAsEventListener(this));
+        window.addEventListener('resize', this.onResize.bind(this));
+        document.addEventListener('DragDrop2:start', this._onDragStart.bind(this));
+        document.addEventListener('DragDrop2:end', this._onDragEnd.bind(this));
+        document.addEventListener('dblclick', this._onDragDblClick.bind(this));
     },
 
     // view = (string) ID of view.
@@ -1207,7 +1207,7 @@ var ViewPort = Class.create({
     {
         var sp = this.split_pane;
 
-        if (e.element() != sp.currbar) {
+        if (e.target != sp.currbar) {
             return;
         }
 
@@ -1229,7 +1229,7 @@ var ViewPort = Class.create({
         var change, drag,
             sp = this.split_pane;
 
-        if (e.element() != sp.currbar) {
+        if (e.target != sp.currbar) {
             return;
         }
 
@@ -1240,7 +1240,7 @@ var ViewPort = Class.create({
             break;
 
         case 'vert':
-            drag = DragDrop.Drags.getDrag(e.element());
+            drag = DragDrop.Drags.getDrag(e.target);
             sp.vert.width = drag.lastCoord[0] - this.opts.list_container.viewportOffset()[0];
             this.onResize(true);
             change = drag.wasDragged;
@@ -1256,8 +1256,8 @@ var ViewPort = Class.create({
     _onDragDblClick: function(e)
     {
         if (!Object.isElement(this.split_pane.currbar) ||
-            (e.element() != this.split_pane.currbar &&
-             !e.element().descendantOf(this.split_pane.currbar))) {
+            (e.target != this.split_pane.currbar &&
+             !e.target.descendantOf(this.split_pane.currbar))) {
             return;
         }
 
@@ -1390,24 +1390,24 @@ ViewPort_Scroller = Class.create({
         }
 
         var c = this.vp.opts.content,
-            mw = this.mousewheelHandler.bindAsEventListener(this);
+            mw = this.mousewheelHandler.bind(this);
 
         // Create the outer div.
         this.scrollDiv = new Element('DIV', { className: 'vpScroll' }).setStyle({ cssFloat: 'right', overflow: 'hidden' }).hide();
         c.insert({ before: this.scrollDiv });
 
-        this.scrollDiv.observe('Slider2:change', function() {
+        this.scrollDiv.addEventListener('Slider2:change', function() {
             if (!this.noupdate) {
                 this.vp.requestContentRefresh(this.currentOffset());
             }
         }.bind(this));
-        this.scrollDiv.observe('Slider2:end', function() {
+        this.scrollDiv.addEventListener('Slider2:end', function() {
             this.vp.opts.container.fire('ViewPort:sliderEnd');
         }.bind(this));
-        this.scrollDiv.observe('Slider2:slide', function() {
+        this.scrollDiv.addEventListener('Slider2:slide', function() {
             this.vp.opts.container.fire('ViewPort:sliderSlide');
         }.bind(this));
-        this.scrollDiv.observe('Slider2:start', function() {
+        this.scrollDiv.addEventListener('Slider2:start', function() {
             this.vp.opts.container.fire('ViewPort:sliderStart');
         }.bind(this));
 
@@ -1421,9 +1421,10 @@ ViewPort_Scroller = Class.create({
 
         // Mouse wheel handler.
         if ('onwheel' in document || (document.documentMode >= 9)) {
-            c.observe('wheel', mw);
+            c.addEventListener('wheel', mw);
         } else {
-            c.observe('mousewheel', mw).observe('DomMouseScroll', mw);
+            c.addEventListener('mousewheel', mw);
+            c.addEventListener('DomMouseScroll', mw);
         }
     },
 
